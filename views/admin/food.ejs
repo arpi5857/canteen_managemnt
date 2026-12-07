@@ -2,7 +2,7 @@
 
 <section class="admin-container container">
     <h1>Food, Price &amp; Stock Management (<%= foods.length %> Items)</h1>
-    <p style="color:#7c8297;font-size:13px;">
+    <p style="color:#7c8297;font-size:15px;">
         Add new food items, remove items, update item prices (₹), edit stock quantities, or flag items as out of stock.
     </p>
 
@@ -14,7 +14,7 @@
     </div>
 
     <% if (statusMessage) { %>
-        <div style="background:#dcfce7;color:#166534;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;">
+        <div style="background:#dcfce7;color:#166534;padding:13px 16px;border-radius:10px;margin-bottom:16px;font-size:15px;">
             <%= statusMessage %>
         </div>
     <% } %>
@@ -59,7 +59,7 @@
                                 <input type="hidden" name="action" value="update_inline">
                                 <input type="number" name="price" min="1" step="0.01" value="<%= food.price %>" title="Price (₹)" style="width:76px;">
                                 <input type="number" name="stock_count" min="0" max="500" value="<%= food.stock_count %>" title="Stock Qty" style="width:68px;">
-                                <button type="submit" class="admin-btn" style="padding:7px 12px;font-size:12px;">Save</button>
+                                <button type="submit" class="admin-btn" style="padding:8px 14px;font-size:14px;">Save</button>
                             </form>
                         </td>
                         <td>
@@ -71,13 +71,13 @@
                                     <button type="submit" class="danger-btn">Flag Out of Stock</button>
                                 <% } else { %>
                                     <input type="hidden" name="action" value="restock">
-                                    <button type="submit" class="admin-btn" style="padding:8px 12px;font-size:12px;">Restock (+10)</button>
+                                    <button type="submit" class="admin-btn" style="padding:8px 14px;font-size:14px;">Restock (+10)</button>
                                 <% } %>
                             </form>
                         </td>
                         <td>
                             <div style="display:flex;gap:6px;align-items:center;">
-                                <a class="cart-secondary" style="padding:7px 11px;font-size:12px;" href="/admin/edit_food.php?id=<%= food.food_id %>">
+                                <a class="cart-secondary" style="padding:8px 13px;font-size:14px;" href="/admin/edit_food.php?id=<%= food.food_id %>">
                                     Edit
                                 </a>
                                 <form method="POST" action="/admin/delete_food.php" style="display:inline;" onsubmit="return confirm('Permanently remove this food item from the menu?')">

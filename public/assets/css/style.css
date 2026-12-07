@@ -16,6 +16,12 @@ body {
     background: var(--page);
     color: var(--ink);
     font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+h1, h2, h3 {
+    text-wrap: balance;
 }
 
 a {
@@ -73,8 +79,9 @@ a {
 
 .nav-link {
     color: white;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .nav-icon {
@@ -82,17 +89,18 @@ a {
 }
 
 .welcome-user {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
 }
 
 .logout-btn {
-    padding: 10px 17px;
+    padding: 10px 18px;
     border: 1px solid rgba(255,255,255,.55);
     border-radius: 10px;
     color: white;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
+    white-space: nowrap;
 }
 
 .mobile-menu-toggle {
@@ -133,12 +141,12 @@ a {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    padding: 9px 14px;
+    padding: 9px 16px;
     margin-bottom: 21px;
     border: 1px solid rgba(255,255,255,.28);
     border-radius: 30px;
     background: rgba(255,255,255,.12);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
 }
 
@@ -151,9 +159,9 @@ a {
 
 .hero-copy h1 {
     margin: 0;
-    font-size: clamp(39px, 4.2vw, 57px);
+    font-size: clamp(40px, 4.4vw, 56px);
     line-height: 1.13;
-    letter-spacing: -2px;
+    letter-spacing: -1.5px;
     font-weight: 800;
 }
 
@@ -162,11 +170,11 @@ a {
 }
 
 .hero-description {
-    max-width: 510px;
+    max-width: 530px;
     margin: 21px 0 27px;
-    color: rgba(255,255,255,.88);
-    font-size: 14px;
-    line-height: 1.85;
+    color: rgba(255,255,255,.92);
+    font-size: 16px;
+    line-height: 1.7;
 }
 
 .hero-actions {
@@ -176,16 +184,17 @@ a {
 }
 
 .btn {
-    min-height: 47px;
-    padding: 0 21px;
+    min-height: 48px;
+    padding: 0 22px;
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     border-radius: 10px;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 800;
     transition: .2s;
+    white-space: nowrap;
 }
 
 .btn:hover {
@@ -207,10 +216,11 @@ a {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 9px;
+    gap: 10px;
     margin-top: 30px;
-    color: rgba(255,255,255,.82);
-    font-size: 10px;
+    color: rgba(255,255,255,.9);
+    font-size: 14px;
+    font-weight: 500;
 }
 
 .proof-icon {
@@ -281,12 +291,12 @@ a {
 }
 
 .photo-caption strong {
-    font-size: 12px;
+    font-size: 15px;
 }
 
 .photo-caption small {
     margin-top: 4px;
-    font-size: 10px;
+    font-size: 13px;
 }
 
 /* PICKUP TOKEN */
@@ -296,8 +306,8 @@ a {
     z-index: 3;
     right: -12px;
     bottom: -10px;
-    width: 245px;
-    padding: 18px 19px 15px;
+    width: 265px;
+    padding: 18px 20px 16px;
     border: 1px solid #e2e5f5;
     border-radius: 17px;
     background: white;
@@ -314,14 +324,14 @@ a {
 
 .pickup-icon {
     color: #7651df;
-    font-size: 17px;
+    font-size: 18px;
 }
 
 .pickup-label {
-    color: #8a8da1;
-    font-size: 9px;
+    color: #64748b;
+    font-size: 12px;
     font-weight: 800;
-    letter-spacing: 1px;
+    letter-spacing: 0.6px;
 }
 
 .live-dot {
@@ -335,7 +345,7 @@ a {
 .token-number {
     margin: 10px 0 12px;
     color: #4c50d7;
-    font-size: 33px;
+    font-size: 34px;
     font-weight: 800;
 }
 
@@ -354,19 +364,19 @@ a {
 .muted-label {
     display: block;
     margin-bottom: 5px;
-    color: #9699aa;
-    font-size: 8px;
+    color: #64748b;
+    font-size: 12px;
     font-weight: 800;
 }
 
 .status-text {
     color: #20a878;
-    font-size: 11px;
+    font-size: 14px;
 }
 
 .status-check {
-    width: 25px;
-    height: 25px;
+    width: 28px;
+    height: 28px;
     display: grid;
     place-items: center;
     border-radius: 50%;
@@ -376,19 +386,20 @@ a {
 
 .token-hint {
     margin: 10px 0 0;
-    color: #9295a6;
-    font-size: 9px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.4;
 }
 
 .floating-note {
     position: absolute;
     top: 17px;
     right: 1px;
-    padding: 10px 13px;
+    padding: 10px 14px;
     border-radius: 10px;
     background: white;
     color: #4b4fd1;
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 800;
 }
 
@@ -451,17 +462,17 @@ a {
 .stat-number {
     display: block;
     color: #3e5de0;
-    font-size: 24px;
+    font-size: 28px;
     font-weight: 800;
 }
 
 .stat-label {
     display: block;
     margin-top: 5px;
-    color: #9296a8;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: .75px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .5px;
 }
 
 .stat-divider {
@@ -477,15 +488,15 @@ a {
 .stat-cta,
 .text-link {
     color: #5b4bd5;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 800;
 }
 
 .stat-cta-wrap small {
     display: block;
     margin-top: 5px;
-    color: #9a9daf;
-    font-size: 9px;
+    color: #64748b;
+    font-size: 13px;
 }
 
 /* LOWER SECTION */
@@ -500,20 +511,21 @@ a {
 
 .section-kicker {
     color: #6a5bd5;
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 800;
-    letter-spacing: 1.4px;
+    letter-spacing: 1px;
 }
 
 .welcome-section h2 {
     margin: 10px 0 8px;
-    font-size: 29px;
+    font-size: 32px;
 }
 
 .welcome-section p {
     margin: 0;
-    color: #85899c;
-    font-size: 12px;
+    color: #64748b;
+    font-size: 16px;
+    line-height: 1.6;
 }
 
 /* FOOTER */
@@ -530,8 +542,8 @@ a {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    color: #9699a8;
-    font-size: 10px;
+    color: #64748b;
+    font-size: 14px;
 }
 
 /* RESPONSIVE */
@@ -659,7 +671,8 @@ a {
 
 .menu-banner p {
     margin: 0;
-    opacity: .9;
+    opacity: .92;
+    font-size: 16px;
 }
 
 .food-menu-container {
@@ -685,6 +698,7 @@ a {
     border: 1px solid #dddfea;
     border-radius: 8px;
     font-family: inherit;
+    font-size: 15px;
 }
 
 .menu-filter button,
@@ -692,8 +706,9 @@ a {
     background: linear-gradient(105deg, #4361ee, #7045d6);
     color: white;
     border: none;
-    padding: 11px 20px;
+    padding: 12px 20px;
     border-radius: 8px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
 }
@@ -743,38 +758,39 @@ a {
 }
 
 .food-card-content h3 {
-    margin: 10px 0;
-    font-size: 18px;
+    margin: 10px 0 6px;
+    font-size: 20px;
 }
 
 .available-label {
     color: #15966b;
     background: #e5f8ef;
-    padding: 5px 9px;
+    padding: 5px 10px;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
+    display: inline-block;
 }
 
 .food-category {
     color: #7045d6;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
 }
 
 .food-description {
-    color: #7c8297;
-    font-size: 13px;
-    line-height: 1.6;
-    min-height: 42px;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.55;
+    min-height: 44px;
 }
 
 .food-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    font-size: 12px;
-    color: #7c8297;
+    font-size: 14px;
+    color: #64748b;
     margin: 15px 0;
 }
 
@@ -823,15 +839,15 @@ a {
     position: absolute;
     top: -9px;
     right: -12px;
-    min-width: 19px;
-    height: 19px;
-    padding: 0 4px;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 5px;
     display: grid;
     place-items: center;
     border-radius: 50px;
     background: #ffdc67;
     color: #20243a;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
 }
 
@@ -866,12 +882,12 @@ a {
 /* ROLE DIFFERENTIATION & NAV EXTRAS */
 
 .nav-owner-link {
-    padding: 8px 13px;
+    padding: 8px 14px;
     border-radius: 10px;
     background: rgba(255, 220, 103, 0.18);
     border: 1px solid rgba(255, 220, 103, 0.55);
     color: #ffdc67;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -879,10 +895,10 @@ a {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.16);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
 }
 
@@ -903,10 +919,10 @@ a {
 
 .role-tab {
     text-align: center;
-    padding: 10px 12px;
+    padding: 11px 14px;
     border-radius: 10px;
     border: 1px solid #dddfea;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     color: var(--muted);
     background: #f8f9fd;
@@ -948,9 +964,9 @@ a {
 .out-of-stock-label {
     color: #b91c1c;
     background: #fee2e2;
-    padding: 5px 9px;
+    padding: 5px 10px;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     display: inline-block;
 }
@@ -958,9 +974,9 @@ a {
 .low-stock-label {
     color: #92400e;
     background: #fef3c7;
-    padding: 5px 9px;
+    padding: 5px 10px;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     display: inline-block;
 }
@@ -1033,10 +1049,10 @@ a {
 }
 
 .qty-stepper span {
-    min-width: 28px;
+    min-width: 30px;
     text-align: center;
     font-weight: 800;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--ink);
 }
 
@@ -1052,7 +1068,7 @@ a {
     left: 50%;
     transform: translateX(-50%);
     z-index: 90;
-    width: min(560px, calc(100% - 32px));
+    width: min(580px, calc(100% - 32px));
     background: linear-gradient(105deg, #20243a, #3b3f7d);
     color: white;
     padding: 14px 20px;
@@ -1062,6 +1078,8 @@ a {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    font-size: 15px;
+    font-weight: 600;
 }
 
 .sticky-cart-bar.hidden {
@@ -1071,10 +1089,11 @@ a {
 .sticky-cart-btn {
     background: #ffdc67;
     color: #20243a;
-    padding: 9px 16px;
+    padding: 10px 18px;
     border-radius: 9px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
+    white-space: nowrap;
 }
 
 /* REVIEWS */
@@ -1082,12 +1101,12 @@ a {
 .reviews-toggle-btn {
     margin-top: 12px;
     width: 100%;
-    padding: 8px 12px;
+    padding: 10px 14px;
     border: 1px solid #e2e5f5;
     border-radius: 8px;
     background: #f8f9ff;
     color: #4361ee;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
 }
@@ -1107,9 +1126,9 @@ a {
     background: #f9fafc;
     border: 1px solid #eceef5;
     border-radius: 8px;
-    padding: 10px;
-    margin-bottom: 8px;
-    font-size: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    font-size: 14px;
 }
 
 .review-item-head {
@@ -1133,11 +1152,11 @@ a {
 .review-form select,
 .review-form textarea {
     width: 100%;
-    padding: 8px 10px;
+    padding: 10px 12px;
     border: 1px solid #dddfea;
     border-radius: 8px;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 /* CART, CHECKOUT, ORDERS & TRACKING */
@@ -1161,8 +1180,13 @@ a {
 }
 
 .orders-banner h1 {
-    margin: 0 0 8px;
-    font-size: 32px;
+    margin: 0 0 10px;
+    font-size: 34px;
+}
+
+.orders-banner p {
+    margin: 0;
+    font-size: 16px;
 }
 
 .empty-cart,
@@ -1198,7 +1222,7 @@ a {
 .cart-food-info p {
     margin: 0;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .quantity-control {
@@ -1211,13 +1235,14 @@ a {
 }
 
 .quantity-control button {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     border: none;
     border-radius: 8px;
     background: #4361ee;
     color: white;
     font-weight: 800;
+    font-size: 16px;
     cursor: pointer;
 }
 
@@ -1226,11 +1251,12 @@ a {
     border: none;
     background: #fee2e2;
     color: #b91c1c;
-    padding: 9px 14px;
+    padding: 10px 15px;
     border-radius: 8px;
     font-weight: 700;
-    font-size: 12px;
+    font-size: 14px;
     cursor: pointer;
+    white-space: nowrap;
 }
 
 .cart-summary {
@@ -1254,11 +1280,12 @@ a {
     background: linear-gradient(105deg, #4361ee, #7045d6);
     color: white;
     border: none;
-    padding: 11px 18px;
+    padding: 12px 20px;
     border-radius: 9px;
     font-weight: 700;
-    font-size: 13px;
+    font-size: 15px;
     cursor: pointer;
+    white-space: nowrap;
 }
 
 .cart-secondary,
@@ -1266,13 +1293,14 @@ a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 11px 18px;
+    padding: 12px 20px;
     border-radius: 9px;
     border: 1px solid #dddfea;
     background: white;
     color: var(--ink);
     font-weight: 700;
-    font-size: 13px;
+    font-size: 15px;
+    white-space: nowrap;
 }
 
 .checkout-row {
@@ -1280,6 +1308,7 @@ a {
     justify-content: space-between;
     padding: 10px 0;
     border-bottom: 1px solid #f0f2f8;
+    font-size: 15px;
 }
 
 .payment-option {
@@ -1292,6 +1321,7 @@ a {
     margin-bottom: 12px;
     cursor: pointer;
     font-weight: 600;
+    font-size: 15px;
 }
 
 .online-payment-box {
@@ -1304,7 +1334,7 @@ a {
 
 .online-payment-box label {
     display: block;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     margin-bottom: 6px;
 }
@@ -1317,6 +1347,7 @@ a {
     border-radius: 8px;
     margin-bottom: 10px;
     font-family: inherit;
+    font-size: 15px;
 }
 
 .order-success-container {
@@ -1359,9 +1390,9 @@ a {
 }
 
 .order-status {
-    padding: 6px 12px;
+    padding: 6px 13px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
     background: #edf2ff;
     color: #4361ee;
@@ -1375,12 +1406,12 @@ a {
 }
 
 .tracking-timeline > div {
-    padding: 12px 10px;
+    padding: 13px 12px;
     border-radius: 10px;
     background: #f3f4f8;
     color: var(--muted);
     text-align: center;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -1396,6 +1427,7 @@ a {
     padding: 14px 18px;
     border-radius: 12px;
     font-weight: 700;
+    font-size: 16px;
     margin: 12px 0;
 }
 
@@ -1405,10 +1437,20 @@ a {
     padding: 14px 18px;
     border-radius: 12px;
     font-weight: 700;
+    font-size: 16px;
     margin: 12px 0;
 }
 
 /* ADMIN DASHBOARD & TABLES */
+
+.admin-container h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.admin-container h2 {
+    font-size: 22px;
+}
 
 .admin-actions {
     display: flex;
@@ -1435,13 +1477,13 @@ a {
 
 .admin-stat-card h3 {
     margin: 0 0 8px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
     text-transform: uppercase;
 }
 
 .admin-stat-card strong {
-    font-size: 26px;
+    font-size: 28px;
     color: #4361ee;
 }
 
@@ -1456,19 +1498,19 @@ a {
 .admin-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .admin-table th,
 .admin-table td {
-    padding: 13px 15px;
+    padding: 14px 16px;
     text-align: left;
     border-bottom: 1px solid #eef0f6;
 }
 
 .admin-table th {
     background: #f8f9fd;
-    font-size: 11px;
+    font-size: 13px;
     text-transform: uppercase;
     color: var(--muted);
 }
@@ -1477,15 +1519,15 @@ a {
     background: white;
     border: 1px solid #e9eaf1;
     border-radius: 14px;
-    padding: 22px;
-    max-width: 560px;
+    padding: 24px;
+    max-width: 580px;
     margin: 16px 0 24px;
 }
 
 .admin-form label {
     display: block;
     font-weight: 700;
-    font-size: 13px;
+    font-size: 15px;
     margin: 12px 0 6px;
 }
 
@@ -1497,23 +1539,25 @@ a {
 .admin-form select,
 .admin-form textarea {
     width: 100%;
-    padding: 10px 12px;
+    padding: 11px 13px;
     border: 1px solid #dddfea;
     border-radius: 8px;
     font-family: inherit;
+    font-size: 15px;
 }
 
 .stock-inline-form {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
 }
 
 .stock-inline-form input[type="number"] {
-    width: 72px;
-    padding: 7px 8px;
+    width: 78px;
+    padding: 8px 10px;
     border: 1px solid #dddfea;
     border-radius: 8px;
+    font-size: 15px;
 }
 
 @media (max-width: 760px) {
@@ -1549,7 +1593,7 @@ a {
     top: 0;
     left: 0;
     bottom: 0;
-    width: 264px;
+    width: 276px;
     background: #0d152a;
     color: #e2e8f0;
     display: flex;
@@ -1569,14 +1613,14 @@ a {
     gap: 11px;
     margin-bottom: 18px;
     color: #ffffff;
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 800;
     letter-spacing: -0.02em;
 }
 
 .sidebar-logo-mark {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     background: #4f6ef7;
     color: #ffffff;
@@ -1600,14 +1644,14 @@ a {
 
 .sidebar-search-input {
     width: 100%;
-    height: 40px;
+    height: 42px;
     padding: 0 12px 0 36px;
     border-radius: 10px;
     border: 1px solid #cbd5e1;
     background: #ffffff;
     color: #0f172a;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 500;
     outline: none;
 }
@@ -1635,13 +1679,13 @@ a {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 11px 14px;
+    padding: 12px 14px;
     border-radius: 10px;
     border: none;
     background: transparent;
     color: #cbd5e1;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -1675,7 +1719,7 @@ a {
 .sidebar-count {
     margin-left: auto;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: #facc15;
 }
@@ -1693,8 +1737,8 @@ a {
 }
 
 .sidebar-avatar {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     background: #1e293b;
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1702,7 +1746,7 @@ a {
     display: grid;
     place-items: center;
     font-weight: 800;
-    font-size: 13px;
+    font-size: 14px;
     flex-shrink: 0;
 }
 
@@ -1714,7 +1758,7 @@ a {
 
 .sidebar-user-name {
     color: #ffffff;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
@@ -1723,7 +1767,7 @@ a {
 
 .sidebar-user-role {
     color: #94a3b8;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
@@ -1732,7 +1776,7 @@ a {
 
 .app-main {
     flex: 1;
-    margin-left: 264px;
+    margin-left: 276px;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -1743,7 +1787,7 @@ a {
     position: sticky;
     top: 0;
     z-index: 40;
-    height: 64px;
+    height: 66px;
     padding: 0 28px;
     background: #ffffff;
     border-bottom: 1px solid #e2e8f0;
@@ -1762,8 +1806,8 @@ a {
 
 .sidebar-toggle-btn {
     display: none;
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
     background: #ffffff;
@@ -1776,7 +1820,7 @@ a {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
+    font-size: 15px;
     color: #64748b;
     white-space: nowrap;
     overflow: hidden;
@@ -1796,11 +1840,11 @@ a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 8px 16px;
+    padding: 9px 18px;
     border-radius: 9px;
     background: #0d152a;
     color: #ffffff;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     white-space: nowrap;
     flex-shrink: 0;
@@ -1834,7 +1878,7 @@ a {
     padding: 16px 28px;
     border-top: 1px solid #e2e8f0;
     color: #64748b;
-    font-size: 12px;
+    font-size: 14px;
     background: #ffffff;
 }
 
@@ -1891,7 +1935,7 @@ a {
 }
 
 .owner-kpi-label {
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
     color: #64748b;
     margin-bottom: 8px;
@@ -1899,7 +1943,7 @@ a {
 
 .owner-kpi-value {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 30px;
+    font-size: 32px;
     font-weight: 700;
     color: #0f172a;
     line-height: 1.15;
@@ -1933,7 +1977,7 @@ a {
 }
 
 .token-badge {
-    min-width: 112px;
+    min-width: 118px;
     padding: 12px 14px;
     border-radius: 12px;
     text-align: center;
@@ -1943,7 +1987,7 @@ a {
 
 .token-badge-number {
     display: block;
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 800;
     line-height: 1.1;
 }
@@ -1951,7 +1995,7 @@ a {
 .token-badge-sub {
     display: block;
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     margin-top: 4px;
 }
@@ -1974,20 +2018,20 @@ a {
 }
 
 .owner-order-student {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: #475569;
 }
 
 .owner-order-food-bold {
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 800;
     color: #0f172a;
     line-height: 1.35;
 }
 
 .owner-order-meta {
-    font-size: 13px;
+    font-size: 15px;
     color: #64748b;
 }
 
@@ -1999,12 +2043,12 @@ a {
 }
 
 .owner-action-btn {
-    min-height: 44px;
-    padding: 10px 18px;
+    min-height: 46px;
+    padding: 11px 20px;
     border-radius: 10px;
     border: none;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
@@ -2078,7 +2122,7 @@ a {
 
 .queue-col-title {
     margin: 0 0 14px;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 800;
     display: flex;
     align-items: center;
@@ -2100,10 +2144,10 @@ a {
 }
 
 .queue-token-tile {
-    padding: 12px 18px;
+    padding: 13px 20px;
     border-radius: 10px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 800;
 }
 
@@ -2132,7 +2176,7 @@ a {
     grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
     gap: 16px;
     align-items: end;
-    height: 190px;
+    height: 195px;
     padding-top: 20px;
     border-bottom: 1px solid #e2e8f0;
 }
@@ -2148,7 +2192,7 @@ a {
 
 .sales-bar-val {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     color: #0f172a;
 }
@@ -2161,7 +2205,7 @@ a {
 }
 
 .sales-bar-label {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     color: #475569;
     text-align: center;
@@ -2204,14 +2248,14 @@ a {
 
 .admin-hero-banner h1 {
     margin: 0 0 10px;
-    font-size: clamp(24px, 3vw, 34px);
+    font-size: clamp(26px, 3.2vw, 36px);
     line-height: 1.2;
 }
 
 .admin-hero-banner p {
     margin: 0 0 20px;
-    color: rgba(255, 255, 255, 0.86);
-    font-size: 14px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 16px;
     line-height: 1.6;
 }
 

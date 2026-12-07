@@ -14,11 +14,11 @@
         <p>Show your token at the canteen counter when your number appears in Ready to collect.</p>
 
         <div class="pickup-token">
-            <p style="margin:0;font-weight:700;color:#64748b;font-size:12px;">QUEUE PICKUP TOKEN</p>
+            <p style="margin:0;font-weight:700;color:#64748b;font-size:14px;">QUEUE PICKUP TOKEN</p>
             <h2 class="<%= order.payment_status === 'Paid' ? '' : '' %>" style="color:<%= order.payment_status === 'Paid' ? '#16a34a' : '#b45309' %>;">
                 <%= order.pickup_token %>
             </h2>
-            <p style="margin:10px 0 0;font-size:13px;color:#0f172a;">
+            <p style="margin:10px 0 0;font-size:15px;color:#0f172a;">
                 Queue Position:
                 <strong id="token-queue-ahead">
                     <%= queueAhead === 0 ? 'Next in line / Ready!' : queueAhead + ' order' + (queueAhead === 1 ? '' : 's') + ' ahead of you' %>
@@ -58,7 +58,7 @@
             </h3>
             <div class="queue-token-list" id="preparing-token-list">
                 <% if (preparingTokens.length === 0) { %>
-                    <span style="color:#64748b;font-size:13px;">No orders preparing right now.</span>
+                    <span style="color:#64748b;font-size:15px;">No orders preparing right now.</span>
                 <% } %>
                 <% preparingTokens.forEach(function(o) { %>
                     <span class="queue-token-tile"><%= o.pickup_token %></span>
@@ -73,7 +73,7 @@
             </h3>
             <div class="queue-token-list" id="ready-token-list">
                 <% if (readyTokens.length === 0) { %>
-                    <span style="color:#64748b;font-size:13px;">No tokens ready at counter yet.</span>
+                    <span style="color:#64748b;font-size:15px;">No tokens ready at counter yet.</span>
                 <% } %>
                 <% readyTokens.forEach(function(o) { %>
                     <span class="queue-token-tile"><%= o.pickup_token %></span>
@@ -126,7 +126,7 @@
                     if (data.queue.preparing.length === 0) {
                         const empty = document.createElement('span');
                         empty.style.color = '#64748b';
-                        empty.style.fontSize = '13px';
+                        empty.style.fontSize = '15px';
                         empty.textContent = 'No orders preparing right now.';
                         prepList.appendChild(empty);
                     } else {
@@ -143,7 +143,7 @@
                     if (data.queue.ready.length === 0) {
                         const empty = document.createElement('span');
                         empty.style.color = '#64748b';
-                        empty.style.fontSize = '13px';
+                        empty.style.fontSize = '15px';
                         empty.textContent = 'No tokens ready at counter yet.';
                         readyList.appendChild(empty);
                     } else {

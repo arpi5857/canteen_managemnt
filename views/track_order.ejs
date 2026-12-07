@@ -8,8 +8,8 @@
 
         <% if (allUserOrders && allUserOrders.length > 1) { %>
             <form method="GET" action="/track_order.php" style="display:flex;gap:8px;align-items:center;">
-                <label for="order-select" style="font-size:13px;font-weight:700;">Select Order:</label>
-                <select id="order-select" name="id" onchange="this.form.submit()" style="padding:8px 12px;border-radius:8px;border:1px solid #dddfea;">
+                <label for="order-select" style="font-size:15px;font-weight:700;">Select Order:</label>
+                <select id="order-select" name="id" onchange="this.form.submit()" style="padding:9px 13px;border-radius:8px;border:1px solid #dddfea;font-size:15px;">
                     <% allUserOrders.forEach(function(o) { %>
                         <option value="<%= o.order_id %>" <%= order && o.order_id === order.order_id ? 'selected' : '' %>>
                             <%= o.pickup_token %> — <%= o.status %> (₹<%= Number(o.total_amount).toFixed(2) %>)
@@ -30,15 +30,15 @@
         <div class="tracking-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
                 <div>
-                    <p style="margin:0;color:#64748b;font-size:12px;font-weight:700;">YOUR QUEUE TOKEN</p>
-                    <h2 class="tracking-token tabular-nums" style="font-size:36px;color:<%= order.payment_status === 'Paid' ? '#16a34a' : '#b45309' %>;margin:4px 0;"><%= order.pickup_token %></h2>
+                    <p style="margin:0;color:#64748b;font-size:14px;font-weight:700;">YOUR QUEUE TOKEN</p>
+                    <h2 class="tracking-token tabular-nums" style="font-size:38px;color:<%= order.payment_status === 'Paid' ? '#16a34a' : '#b45309' %>;margin:4px 0;"><%= order.pickup_token %></h2>
                 </div>
-                <div style="text-align:right;background:#f8fafc;padding:12px 18px;border-radius:12px;border:1px solid #e2e8f0;">
-                    <div style="font-size:11px;color:#64748b;font-weight:700;">COUNTER QUEUE</div>
-                    <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:4px;">
+                <div style="text-align:right;background:#f8fafc;padding:14px 20px;border-radius:12px;border:1px solid #e2e8f0;">
+                    <div style="font-size:14px;color:#64748b;font-weight:700;">COUNTER QUEUE</div>
+                    <div style="font-size:16px;font-weight:800;color:#0f172a;margin-top:4px;">
                         Now Serving: <span id="live-now-serving"><%= nowServingToken %></span>
                     </div>
-                    <div id="live-queue-ahead" style="font-size:12px;color:#4361ee;font-weight:700;margin-top:2px;">
+                    <div id="live-queue-ahead" style="font-size:14px;color:#4361ee;font-weight:700;margin-top:4px;">
                         <%= queueAhead === 0 ? 'Your order is at the front / ready!' : queueAhead + ' order(s) ahead in queue' %>
                     </div>
                 </div>
@@ -88,7 +88,7 @@
             </h3>
             <div class="queue-token-list" id="track-prep-list">
                 <% if (preparingTokens.length === 0) { %>
-                    <span style="color:#64748b;font-size:13px;">No orders preparing right now.</span>
+                    <span style="color:#64748b;font-size:15px;">No orders preparing right now.</span>
                 <% } %>
                 <% preparingTokens.forEach(function(o) { %>
                     <span class="queue-token-tile"><%= o.pickup_token %></span>
@@ -103,7 +103,7 @@
             </h3>
             <div class="queue-token-list" id="track-ready-list">
                 <% if (readyTokens.length === 0) { %>
-                    <span style="color:#64748b;font-size:13px;">No orders ready yet.</span>
+                    <span style="color:#64748b;font-size:15px;">No orders ready yet.</span>
                 <% } %>
                 <% readyTokens.forEach(function(o) { %>
                     <span class="queue-token-tile"><%= o.pickup_token %></span>
@@ -183,7 +183,7 @@ async function refreshOrder() {
                     if (data.queue.preparing.length === 0) {
                         const s = document.createElement('span');
                         s.style.color = '#64748b';
-                        s.style.fontSize = '13px';
+                        s.style.fontSize = '15px';
                         s.textContent = 'No orders preparing right now.';
                         prepList.appendChild(s);
                     } else {
@@ -200,7 +200,7 @@ async function refreshOrder() {
                     if (data.queue.ready.length === 0) {
                         const s = document.createElement('span');
                         s.style.color = '#64748b';
-                        s.style.fontSize = '13px';
+                        s.style.fontSize = '15px';
                         s.textContent = 'No orders ready yet.';
                         readyList.appendChild(s);
                     } else {
