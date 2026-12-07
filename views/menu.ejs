@@ -1,0 +1,193 @@
+<%- include('partials/header') %>
+
+<section class="menu-banner">
+    <h1>Explore Our Food Menu</h1>
+    <p>Fresh campus favourites — check live stock, add to cart, and pay online or at the counter!</p>
+</section>
+
+<section class="food-menu-container">
+    <% const canOrder = Boolean(studentUser); %>
+
+    <% if (canOrder && isNewUser && recommendedFoods.length > 0 && !search && category === 0) { %>
+        <div class="recommended-section">
+            <div class="recommended-header">
+                <div>
+                    <span class="section-kicker">Recommended for new users</span>
+                    <h2>Popular Campus Picks to Get Started</h2>
+                </div>
+                <a href="/reviews.php" class="text-link">Check / Give Reviews →</a>
+            </div>
+
+            <div class="recommended-grid">
+                <% recommendedFoods.forEach(function(food) { %>
+                    <div class="food-card">
+                        <% if (food.resolvedImage) { %>
+                            <img src="<%= food.resolvedImage %>" alt="<%= food.food_name %>" class="food-image" referrerpolicy="no-referrer">
+                        <% } else { %>
+                            <div class="food-image-placeholder">🍽️</div>
+                        <% } %>
+                        <div class="food-card-content">
+                            <span class="available-label">Top Pick · <%= food.stock_count %> left</span>
+                            <h3><%= food.food_name %></h3>
+                            <p class="food-description"><%= food.description %></p>
+                            <div class="food-card-bottom">
+                                <strong class="food-price">₹<%= Number(food.price).toFixed(2) %></strong>
+                                <div data-cart-control="<%= food.food_id %>">
+                                    <button
+                                        type="button"
+                                        class="add-food-btn"
+                                        data-food-id="<%= food.food_id %>"
+                                        data-food-name="<%= food.food_name %>"
+                                        style="<%= food.inCartQty > 0 ? 'display:none;' : '' %>"
+                                    >+ Add</button>
+                                    <div class="qty-stepper" style="<%= food.inCartQty > 0 ? '' : 'display:none;' %>">
+                                        <button type="button" class="stepper-dec" data-food-id="<%= food.food_id %>" data-food-name="<%= food.food_name %>">−</button>
+                                        <span class="stepper-qty"><%= food.inCartQty %></span>
+                                        <button type="button" class="stepper-inc" data-food-id="<%= food.food_id %>" data-food-name="<%= food.food_name %>">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        </div>
+    <% } %>
+
+    <form method="GET" action="/menu.php" class="menu-filter">
+        <input
+            type="search"
+            name="search"
+            placeholder="Search your favourite food..."
+            value="<%= search %>"
+        >
+
+        <select name="category">
+            <option value="0">All Categories</option>
+            <% categories.forEach(function(cat) { %>
+                <option
+                    value="<%= cat.category_id %>"
+                    <%= category == cat.category_id ? 'selected' : '' %>
+                >
+                    <%= cat.category_name %>
+                </option>
+            <% }); %>
+        </select>
+
+        <button type="submit">Search</button>
+        <a href="/menu.php" class="reset-filter">Reset</a>
+    </form>
+
+    <div class="menu-heading" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+            <h2 style="margin:0;">Canteen Menu (<%= foods.length %> Items)</h2>
+            <p style="margin:4px 0 0;color:#7c8297;font-size:13px;"><%= foods.length %> items available to browse</p>
+        </div>
+        <% if (canOrder) { %>
+            <a href="/reviews.php" class="cart-secondary">★ Student Reviews Page</a>
+        <% } %>
+    </div>
+
+    <div class="food-grid">
+        <% if (foods.length === 0) { %>
+            <p>No food items found.</p>
+        <% } %>
+
+        <% foods.forEach(function(food) { %>
+            <div class="food-card <%= food.isOutOfStock ? 'is-out-of-stock' : '' %>">
+                <% if (food.resolvedImage) { %>
+                    <img
+                        src="<%= food.resolvedImage %>"
+                        alt="<%= food.food_name %>"
+                        class="food-image"
+                        referrerpolicy="no-referrer"
+                    >
+                <% } else { %>
+                    <div class="food-image-placeholder">🍽️</div>
+                <% } %>
+
+                <div class="food-card-content">
+                    <% if (food.isOutOfStock) { %>
+                        <span class="out-of-stock-label">Out of Stock</span>
+                    <% } else if (food.stock_count <= 5) { %>
+                        <span class="low-stock-label">Only <%= food.stock_count %> left</span>
+                    <% } else { %>
+                        <span class="available-label">Available · <%= food.stock_count %> left</span>
+                    <% } %>
+
+                    <h3><%= food.food_name %></h3>
+
+                    <span class="food-category">
+                        <%= food.category_name || '' %>
+                    </span>
+
+                    <p class="food-description">
+                        <%= food.description || '' %>
+                    </p>
+
+                    <div class="food-meta">
+                        <% if (food.rating_count > 0) { %>
+                            <span>★ <%= food.rating %> (<%= food.rating_count %> review<%= food.rating_count === 1 ? '' : 's' %>)</span>
+                        <% } else { %>
+                            <span>No student reviews yet</span>
+                        <% } %>
+                    </div>
+
+                    <div class="food-card-bottom">
+                        <strong class="food-price">
+                            ₹<%= Number(food.price).toFixed(2) %>
+                        </strong>
+
+                        <% if (canOrder) { %>
+                            <% if (food.isOutOfStock) { %>
+                                <button type="button" class="add-food-btn" disabled>
+                                    Out of Stock
+                                </button>
+                            <% } else { %>
+                                <div data-cart-control="<%= food.food_id %>">
+                                    <button
+                                        type="button"
+                                        class="add-food-btn"
+                                        data-food-id="<%= food.food_id %>"
+                                        data-food-name="<%= food.food_name %>"
+                                        style="<%= food.inCartQty > 0 ? 'display:none;' : '' %>"
+                                    >
+                                        + Add
+                                    </button>
+                                    <div class="qty-stepper" style="<%= food.inCartQty > 0 ? '' : 'display:none;' %>">
+                                        <button type="button" class="stepper-dec" data-food-id="<%= food.food_id %>" data-food-name="<%= food.food_name %>">−</button>
+                                        <span class="stepper-qty"><%= food.inCartQty %></span>
+                                        <button type="button" class="stepper-inc" data-food-id="<%= food.food_id %>" data-food-name="<%= food.food_name %>">+</button>
+                                    </div>
+                                </div>
+                            <% } %>
+                        <% } %>
+                    </div>
+
+                    <% if (canOrder) { %>
+                        <a href="/reviews.php?food_id=<%= food.food_id %>" class="reviews-toggle-btn" style="display:block;text-align:center;">
+                            ★ View / Give Star Review
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+        <% }); %>
+    </div>
+</section>
+
+<% if (canOrder) { %>
+<div id="sticky-cart-bar" class="sticky-cart-bar <%= cartCount > 0 ? '' : 'hidden' %>">
+    <span id="sticky-cart-summary">
+        <%= cartCount %> item<%= cartCount === 1 ? '' : 's' %> in cart · ₹<%= Number(cartTotal).toFixed(2) %>
+    </span>
+    <a href="/cart.php" class="sticky-cart-btn">View Cart &amp; Pay →</a>
+</div>
+<% } %>
+
+<div id="menu-toast" role="status"></div>
+
+<script>
+window.__CART_CSRF__ = <%- JSON.stringify(cartToken) %>;
+</script>
+
+<%- include('partials/footer') %>

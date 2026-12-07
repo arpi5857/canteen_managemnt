@@ -1,0 +1,76 @@
+<%- include('partials/header') %>
+
+<section class="checkout-container container">
+    <h1>Checkout</h1>
+
+    <% if (error) { %>
+        <div class="auth-error"><%= error %></div>
+    <% } %>
+
+    <div class="checkout-card">
+        <h2>Order Summary</h2>
+
+        <% items.forEach(function(item) { %>
+            <div class="checkout-row">
+                <span><%= item.food_name %> × <%= item.quantity %></span>
+                <strong>₹<%= Number(item.subtotal).toFixed(2) %></strong>
+            </div>
+        <% }); %>
+
+        <hr>
+
+        <h2>Total Amount: ₹<%= Number(total).toFixed(2) %></h2>
+
+        <form method="POST" action="/checkout.php" id="checkout-form">
+            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+
+            <h3>Choose Payment Option</h3>
+
+            <label class="payment-option">
+                <input type="radio" name="payment_method" value="Cash" checked onchange="toggleOnlineBox(false)">
+                💵 Offline Payment — Cash at Canteen Counter
+            </label>
+
+            <label class="payment-option">
+                <input type="radio" name="payment_method" value="Online" onchange="toggleOnlineBox(true)">
+                📱 Online Payment — UPI / Debit or Credit Card (Pay Now)
+            </label>
+
+            <div id="online-payment-box" class="online-payment-box" style="display:none;">
+                <label for="online_mode">Online Payment Mode</label>
+                <select id="online_mode" name="online_mode">
+                    <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+                    <option value="Card">Debit / Credit Card</option>
+                    <option value="NetBanking">Net Banking</option>
+                </select>
+
+                <label for="online_reference">Enter UPI ID or Last 4 Digits of Card</label>
+                <input type="text" id="online_reference" name="online_reference" placeholder="e.g. student@okicici or 4242">
+                <small style="color:#4b5563;">Simulated instant campus payment confirmation — marks order Paid immediately and generates your pickup token.</small>
+            </div>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
+                <button type="submit" class="cart-primary" <%= error ? 'disabled' : '' %>>
+                    Confirm &amp; Generate Token
+                </button>
+
+                <a href="/cart.php" class="cart-secondary">
+                    Back to Cart
+                </a>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script>
+function toggleOnlineBox(isOnline) {
+    const box = document.getElementById('online-payment-box');
+    const refInput = document.getElementById('online_reference');
+    if (box && refInput) {
+        box.style.display = isOnline ? 'block' : 'none';
+        refInput.required = isOnline;
+    }
+}
+</script>
+
+<%- include('partials/footer') %>

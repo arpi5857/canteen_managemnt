@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+
+<section class="orders-banner">
+    <h1>My Orders</h1>
+    <p>View your orders and track your food preparation.</p>
+</section>
+
+<section class="orders-container container">
+    <% if (orders.length === 0) { %>
+        <div class="empty-orders">
+            <h2>No orders yet</h2>
+            <p>Order your favourite food from our menu.</p>
+            <a href="/menu.php" class="admin-btn">
+                Browse Menu
+            </a>
+        </div>
+    <% } else { %>
+        <% orders.forEach(function(order) { %>
+            <div class="order-card">
+                <div class="order-card-header">
+                    <h3>Order #<%= order.order_id %></h3>
+                    <span class="order-status"><%= order.status %></span>
+                </div>
+
+                <p>
+                    Pickup Token:
+                    <strong><%= order.pickup_token %></strong>
+                </p>
+
+                <p>
+                    Order Date:
+                    <%= order.created_at %>
+                </p>
+
+                <p>
+                    Payment Method:
+                    <%= order.payment_method %>
+                </p>
+
+                <p>
+                    Payment Status:
+                    <%= order.payment_status %>
+                </p>
+
+                <h3>Total: ₹<%= Number(order.total_amount).toFixed(2) %></h3>
+
+                <a class="admin-btn" href="/track_order.php?id=<%= order.order_id %>">
+                    Track Order
+                </a>
+            </div>
+        <% }); %>
+    <% } %>
+</section>
+
+<%- include('partials/footer') %>

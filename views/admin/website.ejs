@@ -1,0 +1,63 @@
+<%- include('../partials/header') %>
+
+<section class="admin-container container">
+    <h1>Website Management</h1>
+    <p style="color:#64748b;font-size:13px;">
+        Control student portal access and monitor overall CanteenEase system status.
+    </p>
+
+    <div class="admin-actions">
+        <a href="/admin/index.php" class="cart-secondary">← Admin Dashboard</a>
+        <a href="/admin/owners.php" class="cart-secondary">Manage Owners</a>
+        <a href="/admin/students.php" class="cart-secondary">Manage Students</a>
+    </div>
+
+    <% if (success) { %>
+        <div style="background:#dcfce7;color:#166534;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;">
+            <%= success %>
+        </div>
+    <% } %>
+
+    <div class="owner-kpi-grid" style="margin-bottom:24px;">
+        <div class="owner-kpi-card">
+            <div class="owner-kpi-label">Canteen Owners</div>
+            <div class="owner-kpi-value"><%= ownersCount %></div>
+        </div>
+        <div class="owner-kpi-card">
+            <div class="owner-kpi-label">Registered Students</div>
+            <div class="owner-kpi-value"><%= studentsCount %></div>
+        </div>
+        <div class="owner-kpi-card">
+            <div class="owner-kpi-label">Menu Items</div>
+            <div class="owner-kpi-value"><%= totalFoods %></div>
+        </div>
+        <div class="owner-kpi-card">
+            <div class="owner-kpi-label">Total Orders</div>
+            <div class="owner-kpi-value"><%= totalOrders %></div>
+        </div>
+    </div>
+
+    <div class="admin-form" style="max-width:680px;">
+        <h2 style="margin-top:0;">Student Portal Availability</h2>
+        <p style="font-size:14px;color:#475569;margin-bottom:16px;">
+            Current Status:
+            <strong style="color:<%= siteSettings.studentWebsiteOpen ? '#16a34a' : '#dc2626' %>;">
+                <%= siteSettings.studentWebsiteOpen ? 'OPEN — Students can log in, browse menu, and place orders' : 'PAUSED — Student portal displays maintenance notice' %>
+            </strong>
+        </p>
+
+        <form method="POST" action="/admin/toggle_website.php">
+            <input type="hidden" name="csrf" value="<%= adminCsrf %>">
+            <input type="hidden" name="return_to" value="website">
+
+            <label for="maintenance_message">Notice Message (shown to students when website is paused)</label>
+            <input type="text" id="maintenance_message" name="maintenance_message" value="<%= siteSettings.maintenanceMessage %>" maxlength="300">
+
+            <button type="submit" class="<%= siteSettings.studentWebsiteOpen ? 'danger-btn' : 'admin-btn' %>" style="margin-top:16px;">
+                <%= siteSettings.studentWebsiteOpen ? 'Pause Student Website' : 'Re-open Student Website' %>
+            </button>
+        </form>
+    </div>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,160 @@
+<%- include('partials/header') %>
+
+<style>
+.auth-container {
+    max-width: 480px;
+    margin: 45px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+}
+
+.auth-container h1 {
+    text-align: center;
+    color: #315ce7;
+    margin-bottom: 8px;
+}
+
+.auth-container p {
+    text-align: center;
+    color: #7c8297;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.auth-container label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.auth-container input:not([type="checkbox"]) {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin-bottom: 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.login-options-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0 18px;
+    font-size: 13px;
+}
+
+.remember-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-weight: 600;
+    color: #20243a;
+    cursor: pointer;
+}
+
+.remember-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.forgot-link {
+    color: #315ce7;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
+.auth-container button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg,#315ce7,#7437db);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.auth-link {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.auth-link a {
+    color: #315ce7;
+    font-weight: 700;
+}
+</style>
+
+<section class="auth-container">
+    <div class="role-tabs">
+        <a href="/login.php" class="role-tab active">🎓 Student Login</a>
+        <a href="/admin/login.php" class="role-tab">🧑‍🍳 Owner Login</a>
+    </div>
+
+    <h1>Student Login</h1>
+    <p>Sign in with your registered email (or Student ID) and password.</p>
+
+    <% if (error) { %>
+        <div class="auth-error"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/login.php" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+
+        <label for="email">Email Address or Student ID</label>
+        <input type="text" id="email" name="email"
+               placeholder="Enter email or College ID"
+               autocomplete="username" maxlength="150" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+               placeholder="Enter your password"
+               autocomplete="current-password" required>
+
+        <div class="id-upload-box">
+            <label for="id_card_photo">Update Student ID Card Photo (Optional)</label>
+            <input type="file" id="id_card_photo" name="id_card_photo" accept="image/*">
+            <small style="color:#7c8297;display:block;">Already verified on registration — upload only if updating your ID photo.</small>
+            <img id="id-preview-img" class="id-preview-img" alt="ID Card Preview">
+        </div>
+
+        <div class="login-options-row">
+            <label class="remember-row">
+                <input type="checkbox" name="remember_me" value="1">
+                <span>Remember me for 30 days</span>
+            </label>
+            <a href="/forgot_password.php" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button type="submit">Login to Student Portal</button>
+    </form>
+
+    <div class="auth-link">
+        New student? <a href="/register.php">Register with your ID card</a>
+    </div>
+</section>
+
+<%- include('partials/footer') %>

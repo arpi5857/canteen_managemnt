@@ -1,0 +1,215 @@
+<%- include('../partials/header') %>
+
+<section class="admin-container container">
+    <% if (adminRole === 'admin') { %>
+        <div class="admin-hero-banner">
+            <div>
+                <div class="admin-hero-brand">
+                    <span class="admin-hero-logo" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                        </svg>
+                    </span>
+                    <span>CanteenEase</span>
+                </div>
+                <h1>Campus Canteen Website Control</h1>
+                <p>
+                    Welcome, <strong><%= adminName || 'Harshita' %></strong>. Manage canteen owners, student accounts,
+                    and student portal availability from your Admin workspace.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                    <a href="/admin/owners.php" class="btn btn-white">Manage Owners</a>
+                    <a href="/admin/add_owner.php" class="btn btn-outline-light">+ Add Owner</a>
+                    <a href="/admin/students.php" class="btn btn-outline-light">Manage Students</a>
+                    <a href="/admin/website.php" class="btn btn-outline-light">Website Management</a>
+                </div>
+            </div>
+            <div class="admin-hero-visual">
+                <img src="/assets/images/food/masala-dosa.jpeg" alt="Fresh college canteen food" referrerpolicy="no-referrer">
+            </div>
+        </div>
+
+        <div class="owner-kpi-grid">
+            <div class="owner-kpi-card">
+                <div class="owner-kpi-label">Registered Owners</div>
+                <div class="owner-kpi-value"><%= ownersCount %></div>
+            </div>
+            <div class="owner-kpi-card">
+                <div class="owner-kpi-label">Registered Students</div>
+                <div class="owner-kpi-value"><%= studentsCount %></div>
+            </div>
+            <div class="owner-kpi-card">
+                <div class="owner-kpi-label">Total Website Orders</div>
+                <div class="owner-kpi-value"><%= totalOrdersAllTime %></div>
+            </div>
+            <div class="owner-kpi-card">
+                <div class="owner-kpi-label">Student Website Status</div>
+                <div class="owner-kpi-value" style="font-size:22px;color:<%= siteSettings.studentWebsiteOpen ? '#16a34a' : '#dc2626' %>;">
+                    <%= siteSettings.studentWebsiteOpen ? 'OPEN' : 'PAUSED' %>
+                </div>
+            </div>
+        </div>
+    <% } else { %>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+            <div>
+                <h1 style="margin:0;">Owner Dashboard</h1>
+                <p style="margin:4px 0 0;color:#64748b;font-size:13px;">
+                    Welcome, <strong><%= adminName || 'Owner' %></strong> · Live orders, token queue, and today's sales summary
+                </p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="/admin/food.php" class="cart-secondary">Manage Menu</a>
+                <a href="/admin/stock.php" class="cart-secondary">Stock Management</a>
+            </div>
+        </div>
+
+        <% if (statusMessage) { %>
+            <div style="background:#dcfce7;color:#166534;padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:13px;font-weight:600;">
+                <%= statusMessage %>
+            </div>
+        <% } %>
+
+        <div class="owner-kpi-grid">
+            <div class="owner-kpi-card">
+                <div class="owner-kpi-label">Today's income</div>
+                <div class="owner-kpi-value">₹<%= Number(todayIncome).toFixed(0) %></div>
+            </div>
+            <div class="owner-kpi-card">
+                <div class="owner-kpi-label">Today's orders</div>
+                <div class="owner-kpi-value"><%= todayOrders %></div>
+            </div>
+            <div class="owner-kpi-card">
+                <div class="owner-kpi-label">Online payments</div>
+                <div class="owner-kpi-value"><%= onlineOrdersCount %></div>
+            </div>
+            <div class="owner-kpi-card">
+                <div class="owner-kpi-label">Offline payments</div>
+                <div class="owner-kpi-value"><%= offlineOrdersCount %></div>
+            </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:8px;">
+            <div>
+                <h2 style="margin:0;">Incoming Orders &amp; Tokens (<%= activeQueueOrders.length %>)</h2>
+                <p style="margin:4px 0 0;color:#64748b;font-size:13px;">
+                    <strong style="color:#16a34a;">Green token</strong> = Paid ·
+                    <strong style="color:#b45309;">Yellow token</strong> = Offline (Cash due)
+                </p>
+            </div>
+            <a href="/admin/order.php" class="cart-secondary">Full Queue View →</a>
+        </div>
+
+        <div class="owner-orders-board">
+            <% if (activeQueueOrders.length === 0) { %>
+                <div class="empty-orders" style="margin:0;">
+                    <h3>No active orders in queue</h3>
+                    <p>When students place an order, their token, name, and food items appear here for 1-click updates.</p>
+                </div>
+            <% } %>
+
+            <% activeQueueOrders.forEach(function(order) { %>
+                <% const isPaid = order.payment_status === 'Paid'; %>
+                <% const isOnline = order.payment_method === 'Online'; %>
+                <% const isPreparing = order.status === 'Preparing'; %>
+                <% const isReady = order.status === 'Ready for Pickup'; %>
+
+                <div class="owner-order-card">
+                    <div class="owner-order-left">
+                        <div class="token-badge <%= isPaid ? 'token-badge-green' : 'token-badge-yellow' %>">
+                            <span class="token-badge-number"><%= order.pickup_token %></span>
+                            <span class="token-badge-sub"><%= isPaid ? 'PAID' : 'OFFLINE' %></span>
+                        </div>
+
+                        <div class="owner-order-details">
+                            <div class="owner-order-student"><%= order.full_name %></div>
+                            <div class="owner-order-food-bold">
+                                <%= order.items.map(it => it.food_name + ' × ' + it.quantity).join(', ') || 'Order #' + order.order_id %>
+                            </div>
+                            <div class="owner-order-meta">
+                                ₹<%= Number(order.total_amount).toFixed(2) %> ·
+                                <%= isOnline ? 'Online Paid' : (isPaid ? 'Offline Paid' : 'Offline Cash') %> ·
+                                Status: <strong><%= isReady ? 'Ready' : isPreparing ? 'Preparing' : 'Placed' %></strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="owner-order-buttons">
+                        <% if (!isOnline) { %>
+                            <form method="POST" action="/admin/order_action.php" style="margin:0;">
+                                <input type="hidden" name="csrf" value="<%= adminCsrf %>">
+                                <input type="hidden" name="order_id" value="<%= order.order_id %>">
+                                <input type="hidden" name="action" value="paid">
+                                <input type="hidden" name="return_to" value="dashboard">
+                                <button type="submit" class="owner-action-btn btn-paid <%= isPaid ? 'is-done' : '' %>" <%= isPaid ? 'disabled' : '' %>>
+                                    <%= isPaid ? '✓ Paid' : 'Paid' %>
+                                </button>
+                            </form>
+                        <% } %>
+
+                        <form method="POST" action="/admin/order_action.php" style="margin:0;">
+                            <input type="hidden" name="csrf" value="<%= adminCsrf %>">
+                            <input type="hidden" name="order_id" value="<%= order.order_id %>">
+                            <input type="hidden" name="action" value="preparing">
+                            <input type="hidden" name="return_to" value="dashboard">
+                            <button type="submit" class="owner-action-btn btn-preparing <%= isPreparing ? 'is-done' : '' %>" <%= isPreparing || isReady ? 'disabled' : '' %>>
+                                <%= isPreparing ? '✓ Preparing' : 'Preparing' %>
+                            </button>
+                        </form>
+
+                        <form method="POST" action="/admin/order_action.php" style="margin:0;">
+                            <input type="hidden" name="csrf" value="<%= adminCsrf %>">
+                            <input type="hidden" name="order_id" value="<%= order.order_id %>">
+                            <input type="hidden" name="action" value="ready">
+                            <input type="hidden" name="return_to" value="dashboard">
+                            <button type="submit" class="owner-action-btn btn-ready <%= isReady ? 'is-done' : '' %>" <%= isReady ? 'disabled' : '' %>>
+                                <%= isReady ? '✓ Ready' : 'Ready' %>
+                            </button>
+                        </form>
+
+                        <% if (isReady) { %>
+                            <form method="POST" action="/admin/order_action.php" style="margin:0;">
+                                <input type="hidden" name="csrf" value="<%= adminCsrf %>">
+                                <input type="hidden" name="order_id" value="<%= order.order_id %>">
+                                <input type="hidden" name="action" value="collected">
+                                <input type="hidden" name="return_to" value="dashboard">
+                                <button type="submit" class="owner-action-btn btn-collected">
+                                    Collected
+                                </button>
+                            </form>
+                        <% } %>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+
+        <div class="sales-chart-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div>
+                    <h2 style="margin:0;">Monthly food sales</h2>
+                    <p style="margin:4px 0 0;color:#64748b;font-size:13px;">Quantity of food items sold this month</p>
+                </div>
+                <a href="/report/monthly_items.php" class="cart-secondary">Full Monthly Report →</a>
+            </div>
+
+            <% if (monthlyItemSales.length === 0) { %>
+                <p style="color:#64748b;font-size:13px;margin:18px 0 4px;">
+                    No orders recorded this month yet. Real item sales will chart here automatically.
+                </p>
+            <% } else { %>
+                <% const maxQty = Math.max(...monthlyItemSales.map(m => m.quantity), 1); %>
+                <div class="sales-bar-chart">
+                    <% monthlyItemSales.forEach(function(item) { %>
+                        <% const pct = Math.max(12, Math.round((item.quantity / maxQty) * 100)); %>
+                        <div class="sales-bar-col">
+                            <span class="sales-bar-val"><%= item.quantity %></span>
+                            <div class="sales-bar-fill" style="height:<%= pct %>%;"></div>
+                            <span class="sales-bar-label"><%= item.food_name %></span>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } %>
+        </div>
+    <% } %>
+</section>
+
+<%- include('../partials/footer') %>

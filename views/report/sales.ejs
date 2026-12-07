@@ -1,0 +1,166 @@
+<%- include('../partials/header') %>
+
+<section class="admin-container container">
+    <h1>Sales &amp; Earnings Reports</h1>
+
+    <div class="admin-actions">
+        <a href="/admin/index.php" class="cart-secondary">← Dashboard</a>
+        <a href="/report/monthly_items.php" class="admin-btn">Monthly Items Report</a>
+        <a href="/report/payment_orders.php" class="admin-btn">Online vs Offline Orders</a>
+        <a class="cart-secondary" href="/report/export_sales.php?period=week">Weekly CSV</a>
+        <a class="cart-secondary" href="/report/export_sales.php?month=<%= encodeURIComponent(month) %>">Monthly CSV</a>
+        <a class="cart-secondary" href="/report/export_sales.php?period=all">All-Time CSV</a>
+    </div>
+
+    <div class="admin-stats-grid">
+        <div class="admin-stat-card">
+            <h3>Total Earnings (All Time)</h3>
+            <strong>₹<%= Number(totalEarnings).toFixed(2) %></strong>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Orders Placed Today</h3>
+            <strong><%= todayOrdersPlaced %></strong>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Orders Placed This Week</h3>
+            <strong><%= weekOrdersPlaced %></strong>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Orders Placed (<%= month %>)</h3>
+            <strong><%= monthOrdersPlaced %></strong>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Today's Income (Paid)</h3>
+            <strong>₹<%= Number(todayIncome).toFixed(2) %></strong>
+        </div>
+    </div>
+
+    <h2>Weekly Sales Report (Last 7 Days)</h2>
+    <div class="admin-stats-grid">
+        <div class="admin-stat-card">
+            <h3>Weekly Total Sales</h3>
+            <strong>₹<%= Number(weeklySummary.total_sales).toFixed(2) %></strong>
+        </div>
+        <div class="admin-stat-card">
+            <h3>Weekly Paid Orders</h3>
+            <strong><%= weeklySummary.total_orders %></strong>
+        </div>
+        <div class="admin-stat-card">
+            <h3>Weekly Online Payments</h3>
+            <strong>₹<%= Number(weeklySummary.online_sales).toFixed(2) %></strong>
+        </div>
+        <div class="admin-stat-card">
+            <h3>Weekly Cash Payments</h3>
+            <strong>₹<%= Number(weeklySummary.cash_sales).toFixed(2) %></strong>
+        </div>
+    </div>
+
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Orders Placed</th>
+                    <th>Paid Orders</th>
+                    <th>Daily Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% weeklyBreakdown.forEach(function(day) { %>
+                    <tr>
+                        <td><%= day.date %></td>
+                        <td><%= day.orders_placed %></td>
+                        <td><%= day.paid_orders %></td>
+                        <td>₹<%= Number(day.sales).toFixed(2) %></td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+
+    <h2>Monthly Sales Report</h2>
+
+    <form method="GET" action="/report/sales.php" class="admin-form">
+        <label>Select Month</label>
+        <input type="month" name="month" value="<%= month %>">
+        <button class="admin-btn" style="margin-top:12px;">View Monthly Report</button>
+    </form>
+
+    <div class="admin-stats-grid">
+        <div class="admin-stat-card">
+            <h3>Selected Month Sales</h3>
+            <strong>₹<%= Number(summary.total_sales).toFixed(2) %></strong>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Paid Orders (<%= month %>)</h3>
+            <strong><%= summary.total_orders %></strong>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Online Payments</h3>
+            <strong>₹<%= Number(summary.online_sales).toFixed(2) %></strong>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Offline Cash Payments</h3>
+            <strong>₹<%= Number(summary.cash_sales).toFixed(2) %></strong>
+        </div>
+    </div>
+
+    <h3>Daily Sales Breakdown (<%= month %>)</h3>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Paid Orders</th>
+                    <th>Total Sales</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (dailySales.length === 0) { %>
+                    <tr><td colspan="3" style="text-align:center;color:#7c8297;">No paid sales recorded for <%= month %>.</td></tr>
+                <% } %>
+                <% dailySales.forEach(function(sale) { %>
+                    <tr>
+                        <td><%= sale.sale_date %></td>
+                        <td><%= sale.total_orders %></td>
+                        <td>₹<%= Number(sale.total_sales).toFixed(2) %></td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>All Monthly Sales History</h3>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Paid Orders</th>
+                    <th>Total Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (monthlySales.length === 0) { %>
+                    <tr><td colspan="3" style="text-align:center;color:#7c8297;">No monthly sales recorded yet.</td></tr>
+                <% } %>
+                <% monthlySales.forEach(function(sale) { %>
+                    <tr>
+                        <td><%= sale.sale_month %></td>
+                        <td><%= sale.total_orders %></td>
+                        <td>₹<%= Number(sale.total_sales).toFixed(2) %></td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<%- include('../partials/footer') %>

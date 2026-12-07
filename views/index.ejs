@@ -1,0 +1,217 @@
+<%- include('partials/header') %>
+
+<section class="hero-section">
+    <div class="hero-content">
+        <div class="hero-copy">
+            <span class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                Smart College Canteen
+            </span>
+
+            <h1>
+                Skip the Queue,<br>
+                <span>Pre-Order &amp; Pickup!</span>
+            </h1>
+
+            <p class="hero-description">
+                Log in with your Student ID card to browse the canteen menu, pay online or at the counter,
+                and get an instant queue token for quick pickup.
+            </p>
+
+            <div class="hero-actions">
+                <% if (studentUser) { %>
+                    <a href="/menu.php" class="btn btn-white">
+                        Browse Menu →
+                    </a>
+                    <a href="/track_order.php" class="btn btn-outline-light">
+                        Check Order Status
+                    </a>
+                    <a href="/reviews.php" class="btn btn-outline-light">
+                        Student Reviews
+                    </a>
+                <% } else { %>
+                    <a href="/login.php" class="btn btn-white">
+                        Student Login to View Menu →
+                    </a>
+                    <a href="/register.php" class="btn btn-outline-light">
+                        Register with Student ID
+                    </a>
+                <% } %>
+            </div>
+
+            <div class="hero-proof">
+                <span class="proof-icon">✓</span>
+                Student ID verified
+                <span>•</span>
+                Online &amp; Offline payment
+                <span>•</span>
+                Queue pickup token
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="canteen-photo-wrap">
+                <img
+                    src="/assets/images/food/masala-dosa.jpeg"
+                    alt="College canteen food"
+                    class="canteen-photo"
+                    referrerPolicy="no-referrer"
+                >
+
+                <div class="photo-caption">
+                    <span class="caption-icon">🍴</span>
+                    <span>
+                        <strong>Your campus food stop</strong>
+                        <small>Now serving token: <%= nowServingToken %></small>
+                    </span>
+                </div>
+            </div>
+
+            <div class="pickup-card">
+                <div class="pickup-card-top">
+                    <span class="pickup-icon">✦</span>
+                    <span class="pickup-label">QUEUE PICKUP TOKEN</span>
+                    <span class="live-dot"></span>
+                </div>
+
+                <div class="token-number"><%= pickupToken %></div>
+
+                <div class="token-divider"></div>
+
+                <div class="pickup-card-bottom">
+                    <div>
+                        <span class="muted-label">CURRENT ORDER STATUS</span>
+                        <strong class="status-text"><%= pickupStatus %></strong>
+                    </div>
+                    <span class="status-check">✓</span>
+                </div>
+
+                <% if (!hasActiveOrder) { %>
+                    <p class="token-hint">
+                        <%= studentUser
+                            ? 'Place an order to receive your queue token.'
+                            : 'Sign in with your Student ID to view the menu and order.' %>
+                    </p>
+                <% } %>
+            </div>
+
+            <div class="floating-note">
+                ⚡ Queue Token System
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-section container">
+    <div class="stats-card">
+        <div class="stat-item">
+            <div class="stat-icon stat-blue">▤</div>
+            <div>
+                <span class="stat-number"><%= totalOrders %></span>
+                <span class="stat-label">TOTAL ORDERS</span>
+            </div>
+        </div>
+
+        <div class="stat-divider"></div>
+
+        <div class="stat-item">
+            <div class="stat-icon stat-purple">◷</div>
+            <div>
+                <span class="stat-number"><%= activeOrders %></span>
+                <span class="stat-label">ACTIVE ORDERS</span>
+            </div>
+        </div>
+
+        <div class="stat-divider"></div>
+
+        <div class="stat-item">
+            <div class="stat-icon stat-pink">🛍</div>
+            <div>
+                <span class="stat-number"><%= cartItems %></span>
+                <span class="stat-label">CART ITEMS</span>
+            </div>
+        </div>
+
+        <div class="stat-cta-wrap">
+            <% if (studentUser) { %>
+                <a href="/cart.php" class="stat-cta">Go to Cart →</a>
+                <small>Review your selected items</small>
+            <% } else { %>
+                <a href="/login.php" class="stat-cta">Student Login →</a>
+                <small>Login required to view menu</small>
+            <% } %>
+        </div>
+    </div>
+</section>
+
+<% if (studentUser && isNewUser && recommendedFoods.length > 0) { %>
+<section class="container" style="margin-top: 38px;">
+    <div class="recommended-section">
+        <div class="recommended-header">
+            <div>
+                <span class="section-kicker">RECOMMENDED FOR NEW USERS</span>
+                <h2>Popular campus picks for your first order</h2>
+            </div>
+            <a href="/menu.php" class="text-link">See full menu →</a>
+        </div>
+
+        <div class="recommended-grid">
+            <% recommendedFoods.forEach(function(food) { %>
+                <div class="food-card">
+                    <% if (food.resolvedImage) { %>
+                        <img src="<%= food.resolvedImage %>" alt="<%= food.food_name %>" class="food-image" referrerpolicy="no-referrer">
+                    <% } else { %>
+                        <div class="food-image-placeholder">🍽️</div>
+                    <% } %>
+
+                    <div class="food-card-content">
+                        <span class="available-label">● <%= food.stock_count %> left</span>
+                        <h3><%= food.food_name %></h3>
+                        <p class="food-description"><%= food.description %></p>
+                        <div class="food-card-bottom">
+                            <strong class="food-price">₹<%= Number(food.price).toFixed(2) %></strong>
+                            <div data-cart-control="<%= food.food_id %>">
+                                <button
+                                    type="button"
+                                    class="add-food-btn"
+                                    data-food-id="<%= food.food_id %>"
+                                    data-food-name="<%= food.food_name %>"
+                                    style="<%= food.inCartQty > 0 ? 'display:none;' : '' %>"
+                                >+ Add</button>
+                                <div class="qty-stepper" style="<%= food.inCartQty > 0 ? '' : 'display:none;' %>">
+                                    <button type="button" class="stepper-dec" data-food-id="<%= food.food_id %>" data-food-name="<%= food.food_name %>">−</button>
+                                    <span class="stepper-qty"><%= food.inCartQty %></span>
+                                    <button type="button" class="stepper-inc" data-food-id="<%= food.food_id %>" data-food-name="<%= food.food_name %>">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+    </div>
+</section>
+<% } %>
+
+<section class="welcome-section container">
+    <div>
+        <span class="section-kicker">MADE FOR YOUR CAMPUS</span>
+        <h2>Your favourites, just a few clicks away.</h2>
+        <p>
+            <%= studentUser
+                ? 'Browse the menu, place your order, and collect it when your token is ready.'
+                : 'Log in with your College Student ID card to unlock the menu and place your order.' %>
+        </p>
+    </div>
+
+    <% if (studentUser) { %>
+        <a href="/menu.php" class="text-link">Explore the menu →</a>
+    <% } else { %>
+        <a href="/login.php" class="text-link">Login to view menu →</a>
+    <% } %>
+</section>
+
+<div id="menu-toast" role="status"></div>
+<script>window.__CART_CSRF__ = <%- JSON.stringify(cartToken) %>;</script>
+
+<%- include('partials/footer') %>

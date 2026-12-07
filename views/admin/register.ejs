@@ -1,0 +1,131 @@
+<%- include('../partials/header') %>
+
+<style>
+.auth-container {
+    max-width: 480px;
+    margin: 45px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+}
+
+.auth-container h1 {
+    text-align: center;
+    color: #315ce7;
+    margin-bottom: 8px;
+}
+
+.auth-container p {
+    text-align: center;
+    color: #7c8297;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.auth-container label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.auth-container input[type="text"],
+.auth-container input[type="password"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin-bottom: 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.remember-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #20243a;
+    cursor: pointer;
+}
+
+.remember-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+.auth-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.owner-notice {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    color: #3730a3;
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.auth-link {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.auth-link a {
+    color: #315ce7;
+    font-weight: 700;
+}
+</style>
+
+<section class="auth-container">
+    <h1>First Owner Setup</h1>
+    <p>Create the primary admin/owner account with just a name and password.</p>
+
+    <div class="owner-notice">
+        Once this initial owner is created, you can add additional owners directly from the Owner Dashboard.
+    </div>
+
+    <% if (error) { %>
+        <div class="auth-error"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/admin/register.php">
+        <input type="hidden" name="csrf" value="<%= adminCsrf %>">
+
+        <label for="full_name">Owner Name</label>
+        <input type="text" id="full_name" name="full_name" placeholder="Enter owner name" maxlength="100" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Create password (min 4 chars)" minlength="4" required>
+
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm password" required>
+
+        <label class="remember-row">
+            <input type="checkbox" name="remember_me" value="1" checked>
+            <span>Remember me for 30 days</span>
+        </label>
+
+        <button type="submit" class="admin-btn" style="width:100%;padding:13px;font-size:15px;">
+            Create Owner &amp; Enter Dashboard
+        </button>
+    </form>
+
+    <div class="auth-link">
+        <a href="/admin/login.php">← Back to Owner Login</a>
+    </div>
+</section>
+
+<%- include('../partials/footer') %>

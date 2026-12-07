@@ -1,0 +1,28 @@
+<%
+  const pageKeyFooter = String(activePage || '');
+  const onStaffFooter = pageKeyFooter.startsWith('owner_') || pageKeyFooter.startsWith('admin_');
+  const hasSidebarFooter = (onStaffFooter && adminUser) || studentUser || adminUser;
+%>
+<% if (hasSidebarFooter) { %>
+        </main>
+        <footer class="workspace-footer">
+            <span>© <%= new Date().getFullYear() %> CanteenEase · Smart College Canteen</span>
+        </footer>
+    </div>
+</div>
+<% } else { %>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+        <p>
+            © <%= new Date().getFullYear() %>
+            <strong>CanteenEase</strong> – Smart College Canteen
+        </p>
+        <p>Fresh food. Smart ordering. Less waiting.</p>
+    </div>
+</footer>
+<% } %>
+
+</body>
+</html>

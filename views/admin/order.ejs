@@ -1,0 +1,114 @@
+<%- include('../partials/header') %>
+
+<section class="admin-container container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <div>
+            <h1 style="margin:0;"><%= adminRole === 'admin' ? 'Website Orders Overview' : 'Live Orders &amp; Tokens' %></h1>
+            <p style="margin:4px 0 0;color:#64748b;font-size:13px;">
+                Now Serving: <strong style="color:#4361ee;font-size:16px;"><%= nowServingToken %></strong> ·
+                <strong style="color:#16a34a;">Green token</strong> = Paid ·
+                <strong style="color:#b45309;">Yellow token</strong> = Offline (Cash)
+            </p>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="/admin/index.php" class="cart-secondary">← Dashboard</a>
+            <% if (adminRole === 'owner') { %>
+                <a href="/admin/order_history.php" class="cart-secondary">Order History</a>
+            <% } %>
+        </div>
+    </div>
+
+    <% if (statusMessage) { %>
+        <div style="background:#dcfce7;color:#166534;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;font-weight:600;">
+            <%= statusMessage %>
+        </div>
+    <% } %>
+
+    <div class="owner-orders-board">
+        <% if (orders.length === 0) { %>
+            <div class="empty-orders">
+                <h3>No active orders right now</h3>
+                <p>New student orders and pickup tokens will appear here automatically in queue order.</p>
+            </div>
+        <% } %>
+
+        <% orders.forEach(function(order) { %>
+            <% const isPaid = order.payment_status === 'Paid'; %>
+            <% const isOnline = order.payment_method === 'Online'; %>
+            <% const isPreparing = order.status === 'Preparing'; %>
+            <% const isReady = order.status === 'Ready for Pickup'; %>
+
+            <div class="owner-order-card">
+                <div class="owner-order-left">
+                    <div class="token-badge <%= isPaid ? 'token-badge-green' : 'token-badge-yellow' %>">
+                        <span class="token-badge-number"><%= order.pickup_token %></span>
+                        <span class="token-badge-sub"><%= isPaid ? 'PAID' : 'OFFLINE' %></span>
+                    </div>
+
+                    <div class="owner-order-details">
+                        <div class="owner-order-student"><%= order.full_name %></div>
+                        <div class="owner-order-food-bold">
+                            <%= order.items.map(it => it.food_name + ' × ' + it.quantity).join(', ') || 'Order #' + order.order_id %>
+                        </div>
+                        <div class="owner-order-meta">
+                            ₹<%= Number(order.total_amount).toFixed(2) %> ·
+                            <%= isOnline ? 'Online Paid' : (isPaid ? 'Offline Paid' : 'Offline Cash') %> ·
+                            Status: <strong><%= isReady ? 'Ready to Collect' : isPreparing ? 'Preparing' : order.status === 'Completed' ? 'Collected' : 'Order Placed' %></strong>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (adminRole === 'owner' && order.status !== 'Completed' && order.status !== 'Cancelled') { %>
+                    <div class="owner-order-buttons">
+                        <% if (!isOnline) { %>
+                            <form method="POST" action="/admin/order_action.php" style="margin:0;">
+                                <input type="hidden" name="csrf" value="<%= adminCsrf %>">
+                                <input type="hidden" name="order_id" value="<%= order.order_id %>">
+                                <input type="hidden" name="action" value="paid">
+                                <input type="hidden" name="return_to" value="orders">
+                                <button type="submit" class="owner-action-btn btn-paid <%= isPaid ? 'is-done' : '' %>" <%= isPaid ? 'disabled' : '' %>>
+                                    <%= isPaid ? '✓ Paid' : 'Paid' %>
+                                </button>
+                            </form>
+                        <% } %>
+
+                        <form method="POST" action="/admin/order_action.php" style="margin:0;">
+                            <input type="hidden" name="csrf" value="<%= adminCsrf %>">
+                            <input type="hidden" name="order_id" value="<%= order.order_id %>">
+                            <input type="hidden" name="action" value="preparing">
+                            <input type="hidden" name="return_to" value="orders">
+                            <button type="submit" class="owner-action-btn btn-preparing <%= isPreparing ? 'is-done' : '' %>" <%= isPreparing || isReady ? 'disabled' : '' %>>
+                                <%= isPreparing ? '✓ Preparing' : 'Preparing' %>
+                            </button>
+                        </form>
+
+                        <form method="POST" action="/admin/order_action.php" style="margin:0;">
+                            <input type="hidden" name="csrf" value="<%= adminCsrf %>">
+                            <input type="hidden" name="order_id" value="<%= order.order_id %>">
+                            <input type="hidden" name="action" value="ready">
+                            <input type="hidden" name="return_to" value="orders">
+                            <button type="submit" class="owner-action-btn btn-ready <%= isReady ? 'is-done' : '' %>" <%= isReady ? 'disabled' : '' %>>
+                                <%= isReady ? '✓ Ready' : 'Ready' %>
+                            </button>
+                        </form>
+
+                        <% if (isReady) { %>
+                            <form method="POST" action="/admin/order_action.php" style="margin:0;">
+                                <input type="hidden" name="csrf" value="<%= adminCsrf %>">
+                                <input type="hidden" name="order_id" value="<%= order.order_id %>">
+                                <input type="hidden" name="action" value="collected">
+                                <input type="hidden" name="return_to" value="orders">
+                                <button type="submit" class="owner-action-btn btn-collected">
+                                    Collected
+                                </button>
+                            </form>
+                        <% } %>
+                    </div>
+                <% } %>
+            </div>
+        <% }); %>
+    </div>
+</section>
+
+<%- include('../partials/footer') %>

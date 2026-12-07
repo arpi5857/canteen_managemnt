@@ -1,0 +1,133 @@
+<%- include('../partials/header') %>
+
+<style>
+.auth-container {
+    max-width: 480px;
+    margin: 45px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+}
+
+.auth-container h1 {
+    text-align: center;
+    color: #315ce7;
+    margin-bottom: 8px;
+}
+
+.auth-container p {
+    text-align: center;
+    color: #7c8297;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.auth-container label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.auth-container input[type="text"],
+.auth-container input[type="password"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin-bottom: 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.remember-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #20243a;
+    cursor: pointer;
+}
+
+.remember-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+.auth-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.owner-notice {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    color: #3730a3;
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.auth-link {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.auth-link a {
+    color: #315ce7;
+    font-weight: 700;
+}
+</style>
+
+<section class="auth-container">
+    <div class="role-tabs">
+        <a href="/login.php" class="role-tab">🎓 Student Login</a>
+        <a href="/admin/login.php" class="role-tab active">🧑‍🍳 Owner / Admin Login</a>
+    </div>
+
+    <h1>Owner &amp; Admin Login</h1>
+    <p>Sign in with your name or email and password.</p>
+
+    <div class="owner-notice">
+        Owners are added and managed by the site Admin. Sign in as Admin or an added Owner to manage menu, prices, stock, orders, and reports.
+    </div>
+
+    <% if (error) { %>
+        <div class="auth-error"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/admin/login.php">
+        <input type="hidden" name="csrf" value="<%= adminCsrf %>">
+
+        <label for="owner_name">Name or Email</label>
+        <input type="text" id="owner_name" name="owner_name" placeholder="Enter name or email" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+
+        <label class="remember-row">
+            <input type="checkbox" name="remember_me" value="1">
+            <span>Remember me for 30 days</span>
+        </label>
+
+        <button type="submit" class="admin-btn" style="width:100%;padding:13px;font-size:15px;">
+            Login to Dashboard
+        </button>
+    </form>
+
+    <div class="auth-link">
+        <a href="/index.php">← Back to Homepage</a>
+    </div>
+</section>
+
+<%- include('../partials/footer') %>

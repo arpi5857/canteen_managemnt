@@ -1,0 +1,94 @@
+<%- include('partials/header') %>
+
+<section class="orders-banner">
+    <h1>Rate your experience</h1>
+    <p>Optional 1 to 5 star rating · Never forced — only genuine student reviews are stored and displayed.</p>
+</section>
+
+<section class="admin-container container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+        <a href="/menu.php" class="cart-secondary">← Back to Menu</a>
+        <a href="/track_order.php" class="cart-secondary">Live Order Status</a>
+    </div>
+
+    <% if (reviewSuccess) { %>
+        <div style="background:#dcfce7;color:#166534;padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:13px;">
+            <%= reviewSuccess %>
+        </div>
+    <% } %>
+
+    <% if (reviewError) { %>
+        <div style="background:#fee2e2;color:#b91c1c;padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:13px;">
+            <%= reviewError %>
+        </div>
+    <% } %>
+
+    <div class="admin-form" style="max-width:640px;">
+        <h2 style="margin-top:0;">Rate your experience</h2>
+        <p style="color:#64748b;font-size:13px;margin-top:0;">
+            Select your rating · Rating is optional
+        </p>
+
+        <form method="POST" action="/reviews.php">
+            <input type="hidden" name="csrf_token" value="<%= reviewToken %>">
+
+            <label for="food_id">Food Item</label>
+            <select id="food_id" name="food_id" required>
+                <option value="">-- Choose a food item --</option>
+                <% foods.forEach(function(food) { %>
+                    <option value="<%= food.food_id %>" <%= selectedFoodId === food.food_id ? 'selected' : '' %>>
+                        <%= food.food_name %> (₹<%= Number(food.price).toFixed(2) %>)
+                    </option>
+                <% }); %>
+            </select>
+
+            <label>Select your rating (1 to 5 stars)</label>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px;">
+                <% [5, 4, 3, 2, 1].forEach(function(star) { %>
+                    <label style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;margin:0;background:#f8fafc;">
+                        <input type="radio" name="rating" value="<%= star %>" required style="width:auto;">
+                        <span class="review-stars"><%= '★'.repeat(star) %><%= '☆'.repeat(5 - star) %></span>
+                        <span>(<%= star %>)</span>
+                    </label>
+                <% }); %>
+            </div>
+
+            <label for="comment">Optional Comment</label>
+            <textarea id="comment" name="comment" rows="3" placeholder="Optional — leave blank or write a short note..." maxlength="300"></textarea>
+
+            <button type="submit" class="admin-btn" style="margin-top:14px;">
+                Submit Rating
+            </button>
+        </form>
+    </div>
+
+    <h2>Student Reviews (<%= reviewsList.length %>)</h2>
+
+    <% if (reviewsList.length === 0) { %>
+        <div class="empty-orders">
+            <h3>No student reviews yet</h3>
+            <p>Only genuine student-submitted ratings appear here.</p>
+        </div>
+    <% } else { %>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+            <% reviewsList.forEach(function(rev) { %>
+                <div class="order-card" style="margin-bottom:0;">
+                    <div class="order-card-header">
+                        <strong><%= rev.food_name %></strong>
+                        <span class="review-stars" style="font-size:15px;">
+                            <%= '★'.repeat(rev.rating) %><%= '☆'.repeat(5 - rev.rating) %>
+                        </span>
+                    </div>
+                    <p style="margin:6px 0;font-size:13px;color:#0f172a;">
+                        <%= rev.comment || ('Rated ' + rev.rating + ' out of 5 stars') %>
+                    </p>
+                    <small style="color:#64748b;">
+                        By <%= rev.user_name %> · <%= rev.created_at %>
+                    </small>
+                </div>
+            <% }); %>
+        </div>
+    <% } %>
+</section>
+
+<%- include('partials/footer') %>

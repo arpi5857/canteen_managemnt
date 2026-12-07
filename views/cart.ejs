@@ -1,0 +1,100 @@
+<%- include('partials/header') %>
+
+<section class="cart-container container">
+    <h1>🛒 Your Shopping Cart</h1>
+
+    <% if (items.length === 0) { %>
+        <div class="empty-cart">
+            <h2>Your cart is empty</h2>
+            <p>Add delicious food from our menu.</p>
+            <a href="/menu.php" class="cart-primary">
+                Explore Menu
+            </a>
+        </div>
+    <% } else { %>
+        <% items.forEach(function(item) { %>
+            <div class="cart-item">
+                <div class="cart-food-info">
+                    <h3><%= item.food_name %></h3>
+                    <p>₹<%= Number(item.price).toFixed(2) %> per item · <%= item.stock_count %> in stock</p>
+                </div>
+
+                <div class="quantity-control">
+                    <button type="button"
+                        onclick="updateCart(<%= item.food_id %>, <%= item.quantity - 1 %>)">
+                        −
+                    </button>
+
+                    <span><%= item.quantity %></span>
+
+                    <button type="button"
+                        onclick="updateCart(<%= item.food_id %>, <%= item.quantity + 1 %>)"
+                        <%= item.quantity >= item.stock_count ? 'disabled' : '' %>>
+                        +
+                    </button>
+                </div>
+
+                <strong>₹<%= Number(item.subtotal).toFixed(2) %></strong>
+
+                <button type="button"
+                    class="remove-btn"
+                    onclick="removeItem(<%= item.food_id %>)">
+                    Remove
+                </button>
+            </div>
+        <% }); %>
+
+        <div class="cart-summary">
+            <h2 style="margin:0;">Total: ₹<%= Number(total).toFixed(2) %></h2>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="remove-btn" onclick="clearCart()">Clear Cart</button>
+                <a href="/menu.php" class="cart-secondary">Add More Items</a>
+                <a href="/checkout.php" class="cart-primary">Proceed to Pay (Online / Cash)</a>
+            </div>
+        </div>
+    <% } %>
+</section>
+
+<script>
+const cartToken = <%- JSON.stringify(cartToken) %>;
+
+async function cartRequest(action, foodId = 0, quantity = 1) {
+    const data = new URLSearchParams();
+    data.append('action', action);
+    data.append('food_id', foodId);
+    data.append('quantity', quantity);
+    data.append('csrf_token', cartToken);
+
+    try {
+        const response = await fetch('/cart_action.php', {
+            method: 'POST',
+            body: data
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            location.reload();
+        } else {
+            alert(result.message || 'Cart update failed.');
+        }
+    } catch (error) {
+        alert('Unable to update cart. Please try again.');
+    }
+}
+
+function updateCart(id, quantity) {
+    cartRequest('update', id, quantity);
+}
+
+function removeItem(id) {
+    cartRequest('remove', id);
+}
+
+function clearCart() {
+    cartRequest('clear');
+}
+</script>
+
+<%- include('partials/footer') %>

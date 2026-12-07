@@ -1,0 +1,167 @@
+<%- include('partials/header') %>
+
+<section class="order-success-container container">
+    <% if (!order) { %>
+        <div class="empty-orders">
+            <h2>No Active Token Yet</h2>
+            <p>Place an order from the menu to generate your queue pickup token.</p>
+            <a href="/menu.php" class="admin-btn">Browse Menu</a>
+        </div>
+    <% } else { %>
+        <div class="success-icon">✓</div>
+
+        <h1>My Queue Token</h1>
+        <p>Show your token at the canteen counter when your number appears in Ready to collect.</p>
+
+        <div class="pickup-token">
+            <p style="margin:0;font-weight:700;color:#64748b;font-size:12px;">QUEUE PICKUP TOKEN</p>
+            <h2 class="<%= order.payment_status === 'Paid' ? '' : '' %>" style="color:<%= order.payment_status === 'Paid' ? '#16a34a' : '#b45309' %>;">
+                <%= order.pickup_token %>
+            </h2>
+            <p style="margin:10px 0 0;font-size:13px;color:#0f172a;">
+                Queue Position:
+                <strong id="token-queue-ahead">
+                    <%= queueAhead === 0 ? 'Next in line / Ready!' : queueAhead + ' order' + (queueAhead === 1 ? '' : 's') + ' ahead of you' %>
+                </strong>
+                · Now Serving: <strong id="token-now-serving"><%= nowServingToken %></strong>
+            </p>
+        </div>
+
+        <div class="order-info">
+            <p><strong>Order Status:</strong> <span id="token-live-status"><%= order.status === 'Ready for Pickup' ? 'Ready to Collect' : order.status === 'Completed' ? 'Collected' : order.status %></span></p>
+            <p><strong>Payment:</strong> <%= order.payment_method %> (<span id="token-live-payment"><%= order.payment_status %></span>)</p>
+            <p><strong>Total Amount:</strong> ₹<%= Number(order.total_amount).toFixed(2) %></p>
+            <% if (items && items.length > 0) { %>
+                <p><strong>Items:</strong> <%= items.map(i => i.food_name + ' × ' + i.quantity).join(', ') %></p>
+            <% } %>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0 28px;">
+            <a href="/track_order.php?id=<%= order.order_id %>" class="cart-primary">
+                Track Order Status
+            </a>
+            <a href="/reviews.php" class="cart-secondary">
+                Rate Your Experience (Optional)
+            </a>
+            <a href="/menu.php" class="cart-secondary">
+                Order More
+            </a>
+        </div>
+    <% } %>
+
+    <h2 style="text-align:left;margin-top:24px;">Live Order Queue</h2>
+    <div class="queue-board-grid" style="text-align:left;">
+        <div class="queue-col queue-col-preparing">
+            <h3 class="queue-col-title">
+                <span>Preparing</span>
+                <span id="preparing-count"><%= preparingTokens.length %></span>
+            </h3>
+            <div class="queue-token-list" id="preparing-token-list">
+                <% if (preparingTokens.length === 0) { %>
+                    <span style="color:#64748b;font-size:13px;">No orders preparing right now.</span>
+                <% } %>
+                <% preparingTokens.forEach(function(o) { %>
+                    <span class="queue-token-tile"><%= o.pickup_token %></span>
+                <% }); %>
+            </div>
+        </div>
+
+        <div class="queue-col queue-col-ready">
+            <h3 class="queue-col-title">
+                <span>Ready to collect</span>
+                <span id="ready-count"><%= readyTokens.length %></span>
+            </h3>
+            <div class="queue-token-list" id="ready-token-list">
+                <% if (readyTokens.length === 0) { %>
+                    <span style="color:#64748b;font-size:13px;">No tokens ready at counter yet.</span>
+                <% } %>
+                <% readyTokens.forEach(function(o) { %>
+                    <span class="queue-token-tile"><%= o.pickup_token %></span>
+                <% }); %>
+            </div>
+        </div>
+    </div>
+</section>
+
+<% if (order) { %>
+<script>
+(function () {
+    const orderId = <%= order.order_id %>;
+    async function pollTokenStatus() {
+        try {
+            const res = await fetch('/api/order_status.php?order_id=' + orderId, { cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data.success) return;
+
+            const statusEl = document.getElementById('token-live-status');
+            const payEl = document.getElementById('token-live-payment');
+            const servingEl = document.getElementById('token-now-serving');
+            const aheadEl = document.getElementById('token-queue-ahead');
+            if (statusEl) {
+                statusEl.textContent = data.order.status === 'Ready for Pickup'
+                    ? 'Ready to Collect'
+                    : data.order.status === 'Completed'
+                    ? 'Collected'
+                    : data.order.status;
+            }
+            if (payEl) payEl.textContent = data.order.payment_status;
+            if (servingEl) servingEl.textContent = data.order.now_serving || '—';
+            if (aheadEl) {
+                aheadEl.textContent = data.order.queue_ahead === 0
+                    ? 'Next in line / Ready!'
+                    : data.order.queue_ahead + ' order(s) ahead of you';
+            }
+
+            if (data.queue) {
+                const prepList = document.getElementById('preparing-token-list');
+                const readyList = document.getElementById('ready-token-list');
+                const prepCount = document.getElementById('preparing-count');
+                const readyCount = document.getElementById('ready-count');
+
+                if (prepCount) prepCount.textContent = String(data.queue.preparing.length);
+                if (readyCount) readyCount.textContent = String(data.queue.ready.length);
+                if (prepList) {
+                    prepList.replaceChildren();
+                    if (data.queue.preparing.length === 0) {
+                        const empty = document.createElement('span');
+                        empty.style.color = '#64748b';
+                        empty.style.fontSize = '13px';
+                        empty.textContent = 'No orders preparing right now.';
+                        prepList.appendChild(empty);
+                    } else {
+                        data.queue.preparing.forEach(function (tok) {
+                            const span = document.createElement('span');
+                            span.className = 'queue-token-tile';
+                            span.textContent = tok;
+                            prepList.appendChild(span);
+                        });
+                    }
+                }
+                if (readyList) {
+                    readyList.replaceChildren();
+                    if (data.queue.ready.length === 0) {
+                        const empty = document.createElement('span');
+                        empty.style.color = '#64748b';
+                        empty.style.fontSize = '13px';
+                        empty.textContent = 'No tokens ready at counter yet.';
+                        readyList.appendChild(empty);
+                    } else {
+                        data.queue.ready.forEach(function (tok) {
+                            const span = document.createElement('span');
+                            span.className = 'queue-token-tile';
+                            span.textContent = tok;
+                            readyList.appendChild(span);
+                        });
+                    }
+                }
+            }
+        } catch (e) {}
+        setTimeout(pollTokenStatus, 3000);
+    }
+    setTimeout(pollTokenStatus, 3000);
+})();
+</script>
+<% } %>
+
+<%- include('partials/footer') %>

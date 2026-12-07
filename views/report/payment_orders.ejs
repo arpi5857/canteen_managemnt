@@ -1,0 +1,77 @@
+<%- include('../partials/header') %>
+
+<section class="admin-container container">
+    <h1>Online vs Offline Orders Report</h1>
+    <p style="color:#7c8297;font-size:13px;">Compare total number of Online payments vs Offline (Cash) orders.</p>
+
+    <div class="admin-actions">
+        <a href="/admin/index.php" class="cart-secondary">← Dashboard</a>
+        <a href="/report/sales.php" class="cart-secondary">Daily / Weekly / Monthly Income</a>
+        <a href="/report/monthly_items.php" class="cart-secondary">Monthly Items Report</a>
+    </div>
+
+    <div class="admin-stats-grid">
+        <div class="admin-stat-card">
+            <h3>Total Orders</h3>
+            <strong><%= totalCount %></strong>
+        </div>
+        <div class="admin-stat-card">
+            <h3>Total Online Orders</h3>
+            <strong><%= onlineCount %></strong>
+            <div style="font-size:12px;color:#7c8297;margin-top:4px;">₹<%= Number(onlineTotalAmount).toFixed(2) %></div>
+        </div>
+        <div class="admin-stat-card">
+            <h3>Total Offline (Cash) Orders</h3>
+            <strong><%= offlineCount %></strong>
+            <div style="font-size:12px;color:#7c8297;margin-top:4px;">₹<%= Number(offlineTotalAmount).toFixed(2) %></div>
+        </div>
+    </div>
+
+    <div class="admin-actions">
+        <a href="/report/payment_orders.php?filter=all" class="<%= filter === 'all' ? 'admin-btn' : 'cart-secondary' %>">All Orders (<%= totalCount %>)</a>
+        <a href="/report/payment_orders.php?filter=online" class="<%= filter === 'online' ? 'admin-btn' : 'cart-secondary' %>">Online Only (<%= onlineCount %>)</a>
+        <a href="/report/payment_orders.php?filter=offline" class="<%= filter === 'offline' ? 'admin-btn' : 'cart-secondary' %>">Offline / Cash Only (<%= offlineCount %>)</a>
+    </div>
+
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Queue Token</th>
+                    <th>Order #</th>
+                    <th>Student</th>
+                    <th>Payment Mode</th>
+                    <th>Payment Status</th>
+                    <th>Order Status</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (ordersList.length === 0) { %>
+                    <tr>
+                        <td colspan="8" style="text-align:center;color:#7c8297;padding:24px;">No orders found for this filter.</td>
+                    </tr>
+                <% } %>
+                <% ordersList.forEach(function(o) { %>
+                    <tr>
+                        <td><strong><%= o.pickup_token %></strong></td>
+                        <td>#<%= o.order_id %></td>
+                        <td><%= o.student_name %> <%= o.student_id_number ? '(' + o.student_id_number + ')' : '' %></td>
+                        <td>
+                            <span class="order-status" style="background:<%= o.payment_method === 'Online' ? '#dcfce7' : '#fef3c7' %>;color:<%= o.payment_method === 'Online' ? '#166534' : '#92400e' %>;">
+                                <%= o.payment_method === 'Online' ? 'Online' : 'Offline (Cash)' %>
+                            </span>
+                        </td>
+                        <td><%= o.payment_status %></td>
+                        <td><%= o.status %></td>
+                        <td><strong>₹<%= Number(o.total_amount).toFixed(2) %></strong></td>
+                        <td><%= o.created_at %></td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<%- include('../partials/footer') %>

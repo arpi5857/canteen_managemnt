@@ -1,0 +1,65 @@
+<%- include('../partials/header') %>
+
+<section class="admin-container container">
+    <h1>Monthly Food Items Ordered Report</h1>
+    <p style="color:#7c8297;font-size:13px;">See how many units of each food item were ordered in the selected month.</p>
+
+    <div class="admin-actions">
+        <a href="/admin/index.php" class="cart-secondary">← Dashboard</a>
+        <a href="/report/sales.php" class="cart-secondary">Daily / Weekly / Monthly Income</a>
+        <a href="/report/payment_orders.php" class="cart-secondary">Online vs Offline Orders</a>
+    </div>
+
+    <form method="GET" action="/report/monthly_items.php" class="admin-form">
+        <label for="month">Select Month</label>
+        <input type="month" id="month" name="month" value="<%= month %>">
+        <button type="submit" class="admin-btn" style="margin-top:12px;">View Items Ordered</button>
+    </form>
+
+    <div class="admin-stats-grid">
+        <div class="admin-stat-card">
+            <h3>Selected Month</h3>
+            <strong><%= month %></strong>
+        </div>
+        <div class="admin-stat-card">
+            <h3>Total Units Ordered</h3>
+            <strong><%= totalUnitsSold %></strong>
+        </div>
+        <div class="admin-stat-card">
+            <h3>Total Items Revenue</h3>
+            <strong>₹<%= Number(totalItemsRevenue).toFixed(2) %></strong>
+        </div>
+    </div>
+
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Food Item</th>
+                    <th>Quantity Ordered</th>
+                    <th>Number of Orders</th>
+                    <th>Total Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (itemsReport.length === 0) { %>
+                    <tr>
+                        <td colspan="4" style="text-align:center;color:#7c8297;padding:24px;">
+                            No food items ordered in <%= month %> yet.
+                        </td>
+                    </tr>
+                <% } %>
+                <% itemsReport.forEach(function(item) { %>
+                    <tr>
+                        <td><strong><%= item.food_name %></strong></td>
+                        <td><%= item.total_quantity %></td>
+                        <td><%= item.orders_count %></td>
+                        <td>₹<%= Number(item.total_revenue).toFixed(2) %></td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,232 @@
+<%- include('partials/header') %>
+
+<section class="tracking-container container">
+    <h1>Live Queue &amp; Order Status</h1>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+        <a href="/my_orders.php" class="cart-secondary">← All My Orders</a>
+
+        <% if (allUserOrders && allUserOrders.length > 1) { %>
+            <form method="GET" action="/track_order.php" style="display:flex;gap:8px;align-items:center;">
+                <label for="order-select" style="font-size:13px;font-weight:700;">Select Order:</label>
+                <select id="order-select" name="id" onchange="this.form.submit()" style="padding:8px 12px;border-radius:8px;border:1px solid #dddfea;">
+                    <% allUserOrders.forEach(function(o) { %>
+                        <option value="<%= o.order_id %>" <%= order && o.order_id === order.order_id ? 'selected' : '' %>>
+                            <%= o.pickup_token %> — <%= o.status %> (₹<%= Number(o.total_amount).toFixed(2) %>)
+                        </option>
+                    <% }); %>
+                </select>
+            </form>
+        <% } %>
+    </div>
+
+    <% if (!order) { %>
+        <div class="empty-orders">
+            <h2>No orders to track yet</h2>
+            <p>Order your favourite food from the menu to receive a live queue pickup token.</p>
+            <a href="/menu.php" class="admin-btn">Browse Menu</a>
+        </div>
+    <% } else { %>
+        <div class="tracking-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <div>
+                    <p style="margin:0;color:#64748b;font-size:12px;font-weight:700;">YOUR QUEUE TOKEN</p>
+                    <h2 class="tracking-token tabular-nums" style="font-size:36px;color:<%= order.payment_status === 'Paid' ? '#16a34a' : '#b45309' %>;margin:4px 0;"><%= order.pickup_token %></h2>
+                </div>
+                <div style="text-align:right;background:#f8fafc;padding:12px 18px;border-radius:12px;border:1px solid #e2e8f0;">
+                    <div style="font-size:11px;color:#64748b;font-weight:700;">COUNTER QUEUE</div>
+                    <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:4px;">
+                        Now Serving: <span id="live-now-serving"><%= nowServingToken %></span>
+                    </div>
+                    <div id="live-queue-ahead" style="font-size:12px;color:#4361ee;font-weight:700;margin-top:2px;">
+                        <%= queueAhead === 0 ? 'Your order is at the front / ready!' : queueAhead + ' order(s) ahead in queue' %>
+                    </div>
+                </div>
+            </div>
+
+            <div id="status-banner" class="<%= order.status === 'Ready for Pickup' || order.status === 'Completed' ? 'status-banner-ready' : 'status-banner-making' %>">
+                <strong id="live-status"><%= order.status === 'Ready for Pickup' ? 'Ready to Collect' : order.status === 'Completed' ? 'Collected' : order.status %></strong> —
+                <span id="tracking-message" aria-live="polite"></span>
+            </div>
+
+            <div class="tracking-timeline">
+                <div data-stage="Pending">Order Placed</div>
+                <div data-stage="Accepted">Accepted</div>
+                <div data-stage="Preparing">Preparing</div>
+                <div data-stage="Ready for Pickup">Ready to Collect</div>
+                <div data-stage="Completed">Collected</div>
+            </div>
+
+            <h3>Order Details</h3>
+
+            <% items.forEach(function(item) { %>
+                <p>
+                    <strong><%= item.food_name %></strong> × <%= item.quantity %> —
+                    <strong>₹<%= Number(item.subtotal).toFixed(2) %></strong>
+                </p>
+            <% }); %>
+
+            <h3>Total: ₹<%= Number(order.total_amount).toFixed(2) %></h3>
+
+            <p>
+                Payment: <strong><%= order.payment_method %></strong>
+                (<span id="live-payment"><%= order.payment_status %></span>)
+            </p>
+
+            <div style="margin-top:14px;">
+                <a href="/reviews.php" class="cart-secondary">Rate your experience (optional) →</a>
+            </div>
+        </div>
+    <% } %>
+
+    <h2 style="margin-top:28px;">Live Order Status Board</h2>
+    <div class="queue-board-grid">
+        <div class="queue-col queue-col-preparing">
+            <h3 class="queue-col-title">
+                <span>Preparing</span>
+                <span id="track-prep-count"><%= preparingTokens.length %></span>
+            </h3>
+            <div class="queue-token-list" id="track-prep-list">
+                <% if (preparingTokens.length === 0) { %>
+                    <span style="color:#64748b;font-size:13px;">No orders preparing right now.</span>
+                <% } %>
+                <% preparingTokens.forEach(function(o) { %>
+                    <span class="queue-token-tile"><%= o.pickup_token %></span>
+                <% }); %>
+            </div>
+        </div>
+
+        <div class="queue-col queue-col-ready">
+            <h3 class="queue-col-title">
+                <span>Ready to collect</span>
+                <span id="track-ready-count"><%= readyTokens.length %></span>
+            </h3>
+            <div class="queue-token-list" id="track-ready-list">
+                <% if (readyTokens.length === 0) { %>
+                    <span style="color:#64748b;font-size:13px;">No orders ready yet.</span>
+                <% } %>
+                <% readyTokens.forEach(function(o) { %>
+                    <span class="queue-token-tile"><%= o.pickup_token %></span>
+                <% }); %>
+            </div>
+        </div>
+    </div>
+</section>
+
+<% if (order) { %>
+<script>
+const orderId = <%= order.order_id %>;
+const stages = ['Pending', 'Accepted', 'Preparing', 'Ready for Pickup', 'Completed'];
+
+function updateTimeline(status) {
+    const currentIndex = stages.indexOf(status);
+
+    document.querySelectorAll('[data-stage]').forEach((element, index) => {
+        element.classList.toggle('stage-completed', currentIndex >= 0 && index <= currentIndex);
+    });
+
+    const messages = {
+        'Pending': 'Order placed in queue. Waiting for kitchen preparation.',
+        'Accepted': 'Accepted! Preparing your food.',
+        'Preparing': 'Your food is currently being prepared!',
+        'Ready for Pickup': 'Your food is READY to collect! Show your token at the counter.',
+        'Completed': 'Order collected. Enjoy your meal!',
+        'Cancelled': 'Your order has been cancelled.'
+    };
+
+    const banner = document.getElementById('status-banner');
+    if (banner) {
+        banner.className = status === 'Ready for Pickup' || status === 'Completed'
+            ? 'status-banner-ready'
+            : 'status-banner-making';
+    }
+
+    document.getElementById('tracking-message').textContent = messages[status] || '';
+}
+
+updateTimeline(<%- JSON.stringify(order.status) %>);
+
+async function refreshOrder() {
+    try {
+        const response = await fetch('/api/order_status.php?order_id=' + orderId, { cache: 'no-store' });
+        if (!response.ok) throw new Error('Unable to retrieve order');
+        const data = await response.json();
+
+        if (data.success) {
+            const label = data.order.status === 'Ready for Pickup'
+                ? 'Ready to Collect'
+                : data.order.status === 'Completed'
+                ? 'Collected'
+                : data.order.status;
+            document.getElementById('live-status').textContent = label;
+            document.getElementById('live-payment').textContent = data.order.payment_status;
+            const servingEl = document.getElementById('live-now-serving');
+            const aheadEl = document.getElementById('live-queue-ahead');
+            if (servingEl) servingEl.textContent = data.order.now_serving || '—';
+            if (aheadEl) {
+                aheadEl.textContent = data.order.queue_ahead === 0
+                    ? 'Your order is at the front / ready!'
+                    : data.order.queue_ahead + ' order(s) ahead in queue';
+            }
+            updateTimeline(data.order.status);
+
+            if (data.queue) {
+                const prepList = document.getElementById('track-prep-list');
+                const readyList = document.getElementById('track-ready-list');
+                const prepCount = document.getElementById('track-prep-count');
+                const readyCount = document.getElementById('track-ready-count');
+
+                if (prepCount) prepCount.textContent = String(data.queue.preparing.length);
+                if (readyCount) readyCount.textContent = String(data.queue.ready.length);
+                if (prepList) {
+                    prepList.replaceChildren();
+                    if (data.queue.preparing.length === 0) {
+                        const s = document.createElement('span');
+                        s.style.color = '#64748b';
+                        s.style.fontSize = '13px';
+                        s.textContent = 'No orders preparing right now.';
+                        prepList.appendChild(s);
+                    } else {
+                        data.queue.preparing.forEach(function (tok) {
+                            const span = document.createElement('span');
+                            span.className = 'queue-token-tile';
+                            span.textContent = tok;
+                            prepList.appendChild(span);
+                        });
+                    }
+                }
+                if (readyList) {
+                    readyList.replaceChildren();
+                    if (data.queue.ready.length === 0) {
+                        const s = document.createElement('span');
+                        s.style.color = '#64748b';
+                        s.style.fontSize = '13px';
+                        s.textContent = 'No orders ready yet.';
+                        readyList.appendChild(s);
+                    } else {
+                        data.queue.ready.forEach(function (tok) {
+                            const span = document.createElement('span');
+                            span.className = 'queue-token-tile';
+                            span.textContent = tok;
+                            readyList.appendChild(span);
+                        });
+                    }
+                }
+            }
+
+            if (['Completed', 'Cancelled'].includes(data.order.status)) {
+                return;
+            }
+        }
+    } catch (error) {
+        document.getElementById('tracking-message').textContent = 'Connection unavailable. Retrying...';
+    }
+
+    setTimeout(refreshOrder, 3000);
+}
+
+setTimeout(refreshOrder, 3000);
+</script>
+<% } %>
+
+<%- include('partials/footer') %>

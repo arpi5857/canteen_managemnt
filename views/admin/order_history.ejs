@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+
+<section class="admin-container container">
+    <h1>Order History (<%= orders.length %>)</h1>
+    <p style="color:#64748b;font-size:13px;">Completed and cancelled canteen orders.</p>
+
+    <div class="admin-actions">
+        <a href="/admin/index.php" class="cart-secondary">← Dashboard</a>
+        <a href="/admin/order.php" class="admin-btn">Live Orders &amp; Tokens</a>
+    </div>
+
+    <div class="owner-orders-board">
+        <% if (orders.length === 0) { %>
+            <div class="empty-orders">
+                <h3>No completed orders yet</h3>
+                <p>Orders marked Collected will appear in your history here.</p>
+            </div>
+        <% } %>
+
+        <% orders.forEach(function(order) { %>
+            <div class="owner-order-card">
+                <div class="owner-order-left">
+                    <div class="token-badge <%= order.payment_status === 'Paid' ? 'token-badge-green' : 'token-badge-yellow' %>">
+                        <span class="token-badge-number"><%= order.pickup_token %></span>
+                        <span class="token-badge-sub"><%= order.status === 'Completed' ? 'COLLECTED' : 'CANCELLED' %></span>
+                    </div>
+                    <div class="owner-order-details">
+                        <div class="owner-order-student"><%= order.full_name %></div>
+                        <div class="owner-order-food-bold">
+                            <%= order.items.map(it => it.food_name + ' × ' + it.quantity).join(', ') || 'Order #' + order.order_id %>
+                        </div>
+                        <div class="owner-order-meta">
+                            ₹<%= Number(order.total_amount).toFixed(2) %> · <%= order.payment_method %> (<%= order.payment_status %>) · <%= order.created_at %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <% }); %>
+    </div>
+</section>
+
+<%- include('../partials/footer') %>
