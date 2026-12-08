@@ -5,7 +5,9 @@ import bcrypt from 'bcryptjs';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import session from 'express-session';
 import multer from 'multer';
+import { FileSessionStore } from './data/fileSessionStore.js';
 import {
+  DATA_DIR,
   admins,
   categories,
   foodItems,
@@ -24,12 +26,14 @@ import {
   orders,
   recalculateFoodRating,
   reviews,
+  saveDatabase,
   siteSettings,
   users,
   type AdminRole,
   type FoodItem,
   type OrderStatus,
 } from './data/store.js';
+import { validateAndHashIdCard, verifyRegisteredIdCard } from './utils/idCardAuth.js';
 
 declare module 'express-session' {
   interface Cookie {
@@ -40,6 +44,14 @@ declare module 'express-session' {
     userName?: string;
     studentIdNumber?: string;
     idCardPhoto?: string;
+    idCardHash?: string;
+    idCardDimensions?: string;
+    studentSessionId?: string;
+    loginTime?: string;
+    lastActivityAt?: string;
+    sessionExpiresAt?: string;
+    rememberMe?: boolean;
+    sessionVerifyToken?: string;
     loginToken?: string;
     forgotPasswordToken?: string;
     registerToken?: string;
@@ -60,6 +72,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const ROOT_DIR = process.cwd();
 const FOOD_IMAGES_DIR = path.join(ROOT_DIR, 'public', 'assets', 'images', 'food');
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const sessionStore = new FileSessionStore(DATA_DIR);
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -68,7 +81,7 @@ const upload = multer({
     if (file.mimetype && file.mimetype.startsWith('image/')) {
       cb(null, true);
     } else {
-      cb(new Error('Please upload a valid image file (PNG, JPG, WEBP).'));
+      cb(new Error('Please upload a valid image file (PNG, JPG, WEBP, or GIF).'));
     }
   },
 });
@@ -83,14 +96,17 @@ app.use('/assets', express.static(path.join(ROOT_DIR, 'public', 'assets')));
 
 app.use(
   session({
+    store: sessionStore,
     secret: SESSION_SECRET,
     proxy: true,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
+    rolling: true,
     cookie: {
       httpOnly: true,
       sameSite: 'lax',
       secure: false,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     },
   })
 );
@@ -220,7 +236,29 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     delete req.session.userName;
     delete req.session.studentIdNumber;
     delete req.session.idCardPhoto;
+    delete req.session.idCardHash;
+    delete req.session.idCardDimensions;
+    delete req.session.studentSessionId;
+    delete req.session.loginTime;
+    delete req.session.lastActivityAt;
+    delete req.session.sessionExpiresAt;
+    delete req.session.rememberMe;
     delete req.session.cart;
+  } else if (activeStudent && req.session.userId) {
+    if (!req.session.studentSessionId) {
+      req.session.studentSessionId =
+        activeStudent.last_session_id || 'CE-SESS-' + crypto.randomBytes(6).toString('hex').toUpperCase();
+    }
+    if (!req.session.loginTime) {
+      req.session.loginTime = activeStudent.last_login_at || istTimestampString();
+    }
+    req.session.lastActivityAt = istTimestampString();
+    if (!req.session.idCardHash) {
+      req.session.idCardHash = activeStudent.id_card_hash;
+    }
+    if (!req.session.idCardPhoto) {
+      req.session.idCardPhoto = activeStudent.id_card_photo;
+    }
   }
   // Invalidate removed owner session immediately if removed by admin
   if (req.session.adminId && !admins.some((a) => a.admin_id === req.session.adminId)) {
@@ -229,12 +267,20 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     delete req.session.adminRole;
   }
 
+  const cardHash = req.session.idCardHash || activeStudent?.id_card_hash || '';
   res.locals.studentUser = req.session.userId
     ? {
         id: req.session.userId,
         name: req.session.userName || 'Guest',
         studentIdNumber: req.session.studentIdNumber || '',
         idCardPhoto: req.session.idCardPhoto || '',
+        idCardHashPrefix: cardHash ? `${cardHash.slice(0, 8)}...${cardHash.slice(-6)}` : '',
+        idCardDimensions: req.session.idCardDimensions || activeStudent?.id_card_dimensions || '',
+        sessionId: req.session.studentSessionId || '',
+        loginTime: req.session.loginTime || '',
+        lastActivityAt: req.session.lastActivityAt || '',
+        sessionExpiresAt: req.session.sessionExpiresAt || '',
+        rememberMe: Boolean(req.session.rememberMe),
       }
     : null;
   if (req.session.adminId && !req.session.adminCsrf) {
@@ -499,6 +545,7 @@ app.post(['/reviews', '/reviews.php'], requireStudentWebsiteOpen, requireStudent
   });
 
   recalculateFoodRating(foodId);
+  saveDatabase();
 
   res.redirect(
     '/reviews.php?review_success=' +
@@ -508,7 +555,7 @@ app.post(['/reviews', '/reviews.php'], requireStudentWebsiteOpen, requireStudent
 
 app.get(['/login', '/login.php'], requireStudentWebsiteOpen, (req: Request, res: Response) => {
   if (req.session.userId) {
-    res.redirect('/menu.php');
+    res.redirect('/student_session.php');
     return;
   }
   if (!req.session.loginToken) {
@@ -544,7 +591,7 @@ app.post(
   },
   async (req: Request, res: Response) => {
     if (req.session.userId) {
-      res.redirect('/menu.php');
+      res.redirect('/student_session.php');
       return;
     }
     if (!req.session.loginToken) {
@@ -555,7 +602,6 @@ app.post(
     const identifier = String(req.body.email || '').trim();
     const password = String(req.body.password || '');
     const rememberMe = Boolean(req.body.remember_me);
-    const idCardPhoto = fileToDataUri(req.file);
 
     let error = '';
 
@@ -563,6 +609,8 @@ app.post(
       error = 'Invalid request. Please try again.';
     } else if (!identifier || !password) {
       error = 'Please enter your email (or Student ID) and password.';
+    } else if (!req.file || !req.file.buffer) {
+      error = 'Please upload your registered Student ID card picture to authenticate.';
     } else {
       const user = users.find(
         (u) =>
@@ -572,23 +620,37 @@ app.post(
       if (user && !user.active) {
         error = 'Your student account has been deactivated by the Admin.';
       } else if (user && (await bcrypt.compare(password, user.password))) {
-        if (idCardPhoto) {
-          user.id_card_photo = idCardPhoto;
-        }
-        req.session.userId = user.user_id;
-        req.session.userName = user.full_name;
-        req.session.studentIdNumber = user.student_id_number;
-        req.session.idCardPhoto = user.id_card_photo;
-        if (rememberMe) {
-          req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
+        const idCheck = verifyRegisteredIdCard(req.file.buffer, user.id_card_hash);
+        if (!idCheck.ok) {
+          error = idCheck.error;
         } else {
-          req.session.cookie.maxAge = undefined;
+          const ttlMs = rememberMe ? 30 * 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
+          const nowTs = istTimestampString();
+          const generatedSessionId = 'CE-SESS-' + crypto.randomBytes(6).toString('hex').toUpperCase();
+
+          req.session.userId = user.user_id;
+          req.session.userName = user.full_name;
+          req.session.studentIdNumber = user.student_id_number;
+          req.session.idCardPhoto = user.id_card_photo;
+          req.session.idCardHash = user.id_card_hash;
+          req.session.idCardDimensions = user.id_card_dimensions || '';
+          req.session.studentSessionId = generatedSessionId;
+          req.session.loginTime = nowTs;
+          req.session.lastActivityAt = nowTs;
+          req.session.sessionExpiresAt = istTimestampString(new Date(Date.now() + ttlMs));
+          req.session.rememberMe = rememberMe;
+          req.session.cookie.maxAge = ttlMs;
+
+          user.last_session_id = generatedSessionId;
+          user.last_login_at = nowTs;
+          saveDatabase();
+
+          delete req.session.loginToken;
+          req.session.save(() => {
+            res.redirect('/student_session.php');
+          });
+          return;
         }
-        delete req.session.loginToken;
-        req.session.save(() => {
-          res.redirect('/menu.php');
-        });
-        return;
       } else {
         error = 'Invalid credentials. Please check your email/Student ID and password.';
       }
@@ -661,6 +723,7 @@ app.post(
         error = 'Your student account has been deactivated by the Admin.';
       } else {
         user.password = await bcrypt.hash(newPassword, 10);
+        saveDatabase();
         req.session.forgotPasswordToken = generateToken();
         success = 'Password updated successfully! You can now log in with your new password.';
       }
@@ -722,7 +785,6 @@ app.post(
     const password = String(req.body.password || '');
     const confirm = String(req.body.confirm_password || '');
     const token = String(req.body.csrf_token || '');
-    const idCardPhoto = fileToDataUri(req.file);
 
     let error = '';
     let success = '';
@@ -733,8 +795,6 @@ app.post(
       error = 'Invalid request. Please try again.';
     } else if (!name || !studentIdNumber || !email || !password) {
       error = 'Please fill all required fields including your College Student ID.';
-    } else if (!idCardPhoto) {
-      error = 'Please upload a photo of your Student ID card to register.';
     } else if (!emailRegex.test(email)) {
       error = 'Please enter a valid email address.';
     } else if (password.length < 6) {
@@ -748,19 +808,31 @@ app.post(
     ) {
       error = 'Student ID number is already registered.';
     } else {
-      const hashedPassword = await bcrypt.hash(password, 10);
-      users.push({
-        user_id: getNextUserId(),
-        full_name: name,
-        student_id_number: studentIdNumber,
-        email,
-        phone,
-        id_card_photo: idCardPhoto,
-        password: hashedPassword,
-        active: true,
-        created_at: istTimestampString(),
-      });
-      success = 'Student ID verified and account created! You can now log in.';
+      const idValidation = validateAndHashIdCard(req.file?.buffer);
+      if (!idValidation.ok) {
+        error = idValidation.error;
+      } else if (users.some((u) => u.id_card_hash === idValidation.hash)) {
+        error =
+          'This ID card image is already registered to another student account. Please use your own unique Student ID card photo.';
+      } else {
+        const hashedPassword = await bcrypt.hash(password, 10);
+        users.push({
+          user_id: getNextUserId(),
+          full_name: name,
+          student_id_number: studentIdNumber,
+          email,
+          phone,
+          id_card_photo: idValidation.dataUri,
+          id_card_hash: idValidation.hash,
+          id_card_dimensions: `${idValidation.width}x${idValidation.height}`,
+          password: hashedPassword,
+          active: true,
+          created_at: istTimestampString(),
+        });
+        saveDatabase();
+        success =
+          'Student record saved and your ID card image is locked to your account! You can now log in using this exact ID card image.';
+      }
     }
 
     res.render('register', {
@@ -773,13 +845,122 @@ app.post(
   }
 );
 
+app.get(
+  ['/student_session', '/student_session.php', '/profile', '/profile.php', '/session', '/session.php'],
+  requireStudentWebsiteOpen,
+  requireStudentLogin,
+  (req: Request, res: Response) => {
+    const user = users.find((u) => u.user_id === req.session.userId);
+    if (!user) {
+      res.redirect('/logout.php');
+      return;
+    }
+    if (!req.session.sessionVerifyToken) {
+      req.session.sessionVerifyToken = generateToken();
+    }
+    const studentOrdersCount = orders.filter((o) => o.user_id === user.user_id).length;
+
+    res.render('student_session', {
+      pageTitle: 'My Record & Session - CanteenEase',
+      activePage: 'session',
+      studentRecord: user,
+      ordersCount: studentOrdersCount,
+      verifyToken: req.session.sessionVerifyToken,
+      verifySuccess: String(req.query.verify_success || ''),
+      verifyError: String(req.query.verify_error || ''),
+    });
+  }
+);
+
+app.post(
+  ['/student_session/verify_image', '/student_session/verify_image.php'],
+  requireStudentWebsiteOpen,
+  requireStudentLogin,
+  (req: Request, res: Response, next: NextFunction) => {
+    upload.single('verify_id_photo')(req, res, (err) => {
+      if (err) {
+        res.redirect(
+          '/student_session.php?verify_error=' +
+            encodeURIComponent(err instanceof Error ? err.message : 'Invalid image file.')
+        );
+        return;
+      }
+      next();
+    });
+  },
+  (req: Request, res: Response) => {
+    const token = String(req.body.csrf_token || '');
+    if (!req.session.sessionVerifyToken || !safeEqual(req.session.sessionVerifyToken, token)) {
+      res.redirect('/student_session.php?verify_error=' + encodeURIComponent('Invalid request. Please try again.'));
+      return;
+    }
+    const user = users.find((u) => u.user_id === req.session.userId);
+    if (!user) {
+      res.redirect('/logout.php');
+      return;
+    }
+    const check = verifyRegisteredIdCard(req.file?.buffer, user.id_card_hash);
+    if (!check.ok) {
+      res.redirect('/student_session.php?verify_error=' + encodeURIComponent(check.error));
+      return;
+    }
+    res.redirect(
+      '/student_session.php?verify_success=' +
+        encodeURIComponent('Image authenticated! This photo matches your registered Student ID card.')
+    );
+  }
+);
+
+app.post('/api/session/keepalive', (req: Request, res: Response) => {
+  const originHeader = String(req.headers.origin || '');
+  const expectedHost = String(req.headers['x-forwarded-host'] || req.headers.host || '');
+  const hasCustomHeader = req.headers['x-requested-with'] === 'fetch';
+  let originAllowed = hasCustomHeader;
+  if (originHeader && expectedHost) {
+    try {
+      originAllowed = new URL(originHeader).host === expectedHost;
+    } catch {
+      originAllowed = false;
+    }
+  }
+  if (!originAllowed) {
+    res.status(403).json({ ok: false, message: 'Forbidden origin' });
+    return;
+  }
+  if (!req.session.userId) {
+    res.status(401).json({ ok: false, message: 'Session not active' });
+    return;
+  }
+  const ttlMs = req.session.rememberMe ? 30 * 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
+  req.session.cookie.maxAge = ttlMs;
+  req.session.lastActivityAt = istTimestampString();
+  req.session.sessionExpiresAt = istTimestampString(new Date(Date.now() + ttlMs));
+  req.session.save(() => {
+    res.json({
+      ok: true,
+      sessionId: req.session.studentSessionId,
+      lastActivityAt: req.session.lastActivityAt,
+      sessionExpiresAt: req.session.sessionExpiresAt,
+    });
+  });
+});
+
 app.get(['/logout', '/logout.php'], (req: Request, res: Response) => {
   delete req.session.userId;
   delete req.session.userName;
   delete req.session.studentIdNumber;
   delete req.session.idCardPhoto;
+  delete req.session.idCardHash;
+  delete req.session.idCardDimensions;
+  delete req.session.studentSessionId;
+  delete req.session.loginTime;
+  delete req.session.lastActivityAt;
+  delete req.session.sessionExpiresAt;
+  delete req.session.rememberMe;
   delete req.session.cart;
-  res.redirect('/login.php');
+  req.session.save(() => {
+    res.redirect('/login.php');
+  });
 });
 
 app.get(['/cart', '/cart.php'], requireStudentWebsiteOpen, requireStudentLogin, (req: Request, res: Response) => {
@@ -891,12 +1072,14 @@ app.post(['/cart_action.php', '/api/cart'], requireStudentWebsiteOpen, (req: Req
     return;
   }
 
-  res.json({
-    success: true,
-    count: getCartCount(req),
-    total: getCartTotal(req),
-    itemQty: req.session.cart[key] || 0,
-    message: 'Cart updated successfully!',
+  req.session.save(() => {
+    res.json({
+      success: true,
+      count: getCartCount(req),
+      total: getCartTotal(req),
+      itemQty: req.session.cart?.[key] || 0,
+      message: 'Cart updated successfully!',
+    });
   });
 });
 
@@ -1039,8 +1222,11 @@ app.post(['/checkout', '/checkout.php'], requireStudentWebsiteOpen, requireStude
       req.session.cart = {};
       req.session.lastOrderId = orderId;
       delete req.session.checkoutToken;
+      saveDatabase();
 
-      res.redirect('/order-success.php');
+      req.session.save(() => {
+        res.redirect('/order-success.php');
+      });
       return;
     }
   }
@@ -1433,6 +1619,7 @@ app.post(['/admin/add_owner', '/admin/add_owner.php'], requireAdminLogin, requir
     password: hashedPassword,
     created_at: istTimestampString(),
   });
+  saveDatabase();
 
   res.redirect('/admin/owners.php?msg=' + encodeURIComponent(`Owner "${fullName}" added successfully!`));
 });
@@ -1491,6 +1678,7 @@ app.post(['/admin/owners', '/admin/owners.php'], requireAdminLogin, requireSuper
     password: hashedPassword,
     created_at: istTimestampString(),
   });
+  saveDatabase();
 
   res.redirect('/admin/owners.php?msg=' + encodeURIComponent(`Owner "${fullName}" added successfully!`));
 });
@@ -1511,6 +1699,7 @@ app.post(['/admin/remove_owner', '/admin/remove_owner.php'], requireAdminLogin, 
   const idx = admins.findIndex((a) => a.admin_id === targetId && a.role !== 'admin');
   if (idx !== -1) {
     const removed = admins.splice(idx, 1)[0];
+    saveDatabase();
     res.redirect('/admin/owners.php?msg=' + encodeURIComponent(`Removed owner "${removed.full_name}".`));
     return;
   }
@@ -1544,6 +1733,7 @@ app.post(['/admin/toggle_student', '/admin/toggle_student.php'], requireAdminLog
   const student = users.find((u) => u.user_id === targetUserId);
   if (student) {
     student.active = !student.active;
+    saveDatabase();
     res.redirect(
       '/admin/students.php?msg=' +
         encodeURIComponent(
@@ -1570,6 +1760,7 @@ app.post(['/admin/remove_student', '/admin/remove_student.php'], requireAdminLog
   const idx = users.findIndex((u) => u.user_id === targetUserId);
   if (idx !== -1) {
     const removed = users.splice(idx, 1)[0];
+    saveDatabase();
     res.redirect(returnTo + '?msg=' + encodeURIComponent(`Removed student "${removed.full_name}".`));
     return;
   }
@@ -1602,6 +1793,7 @@ app.post(['/admin/toggle_website', '/admin/toggle_website.php'], requireAdminLog
   if (typeof req.body.maintenance_message === 'string' && req.body.maintenance_message.trim()) {
     siteSettings.maintenanceMessage = req.body.maintenance_message.trim().slice(0, 300);
   }
+  saveDatabase();
 
   const returnTo = req.body.return_to === 'website' ? '/admin/website.php' : '/admin/owners.php';
   res.redirect(
@@ -1724,6 +1916,7 @@ app.post(
       is_available: stockCount > 0 ? 1 : 0,
       created_at: istTimestampString(),
     });
+    saveDatabase();
 
     res.redirect('/admin/food.php?msg=' + encodeURIComponent(`Added "${name}" to the menu!`));
   }
@@ -1765,6 +1958,7 @@ app.post(['/admin/update_stock', '/admin/update_stock.php'], requireOwnerOnly, (
     food.is_available = qty > 0 ? 1 : 0;
   }
 
+  saveDatabase();
   res.redirect(returnTo + '?msg=' + encodeURIComponent(`Updated ${food.food_name} (₹${food.price.toFixed(2)}).`));
 });
 
@@ -1862,6 +2056,7 @@ app.post(
     if (uploadedDataUri) {
       food.image = uploadedDataUri;
     }
+    saveDatabase();
 
     res.redirect('/admin/food.php?msg=' + encodeURIComponent(`Saved changes to ${food.food_name}.`));
   }
@@ -1878,6 +2073,7 @@ app.post(['/admin/delete_food', '/admin/delete_food.php'], requireOwnerOnly, (re
   const idx = foodItems.findIndex((f) => f.food_id === foodId);
   if (idx !== -1) {
     const removed = foodItems.splice(idx, 1)[0];
+    saveDatabase();
     res.redirect('/admin/food.php?msg=' + encodeURIComponent(`Removed "${removed.food_name}" from menu.`));
     return;
   }
@@ -1973,6 +2169,9 @@ app.post(['/admin/order_action', '/admin/order_action.php'], requireOwnerOnly, (
     }
   }
 
+  if (msg) {
+    saveDatabase();
+  }
   res.redirect(msg ? `${returnTo}?msg=${encodeURIComponent(msg)}` : returnTo);
 });
 
@@ -2018,6 +2217,7 @@ app.post(['/admin/update_order', '/admin/update_order.php'], requireOwnerOnly, (
   if (paymentStatus === 'Paid' && !order.paid_at) {
     order.paid_at = istTimestampString();
   }
+  saveDatabase();
 
   res.redirect('/admin/order.php');
 });

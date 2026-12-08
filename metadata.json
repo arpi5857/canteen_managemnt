@@ -1,5 +1,8 @@
 {
   "name": "CanteenEase",
   "description": "Smart College Canteen pre-ordering, live pickup token tracking, and owner management portal.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

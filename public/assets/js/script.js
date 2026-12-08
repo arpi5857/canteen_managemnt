@@ -169,4 +169,26 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    if (document.body.classList.contains('has-sidebar')) {
+        setInterval(async function () {
+            try {
+                const resp = await fetch('/api/session/keepalive', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'X-Requested-With': 'fetch' }
+                });
+                if (!resp.ok) return;
+                const data = await resp.json();
+                if (data.ok) {
+                    const lastEl = document.getElementById('session-last-activity');
+                    const expEl = document.getElementById('session-expires-at');
+                    if (lastEl && data.lastActivityAt) lastEl.textContent = data.lastActivityAt;
+                    if (expEl && data.sessionExpiresAt) expEl.textContent = data.sessionExpiresAt;
+                }
+            } catch {
+                // Silent keepalive retry on next interval
+            }
+        }, 4 * 60 * 1000);
+    }
 });

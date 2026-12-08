@@ -136,9 +136,11 @@
                autocomplete="current-password" required>
 
         <div class="id-upload-box">
-            <label for="id_card_photo">Update Student ID Card Photo (Optional)</label>
-            <input type="file" id="id_card_photo" name="id_card_photo" accept="image/*">
-            <small style="color:#7c8297;display:block;">Already verified on registration — upload only if updating your ID photo.</small>
+            <label for="id_card_photo">Registered Student ID Card Photo (Required)</label>
+            <input type="file" id="id_card_photo" name="id_card_photo" accept="image/*" required>
+            <small style="color:#475569;display:block;font-size:14px;line-height:1.45;">
+                Image authentication enabled: upload the exact ID card image used at registration. Any other image will be rejected.
+            </small>
             <img id="id-preview-img" class="id-preview-img" alt="ID Card Preview">
         </div>
 

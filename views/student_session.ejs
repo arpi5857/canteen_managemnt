@@ -1,0 +1,122 @@
+<%- include('partials/header') %>
+
+<section class="orders-banner">
+    <h1>Student Record &amp; Active Session</h1>
+    <p>Your student profile, locked ID card verification, and active login session are saved automatically — no repeated logins required.</p>
+</section>
+
+<section class="admin-container container">
+    <% if (verifySuccess) { %>
+        <div style="background:#dcfce7;color:#166534;padding:14px 18px;border-radius:12px;margin-bottom:18px;font-size:15px;font-weight:600;border:1px solid #86efac;">
+            <%= verifySuccess %>
+        </div>
+    <% } %>
+
+    <% if (verifyError) { %>
+        <div style="background:#fee2e2;color:#b91c1c;padding:14px 18px;border-radius:12px;margin-bottom:18px;font-size:15px;font-weight:600;border:1px solid #fecaca;">
+            <%= verifyError %>
+        </div>
+    <% } %>
+
+    <div class="session-page-grid">
+        <div class="session-card">
+            <div class="session-card-head">
+                <div>
+                    <span class="session-badge-live">● Active Session Saved</span>
+                    <h2>Login Session Details</h2>
+                </div>
+                <span class="session-id-pill tabular-nums"><%= studentUser.sessionId || 'ACTIVE' %></span>
+            </div>
+
+            <p class="session-lead">
+                Once signed in, your session stays active across page visits and browser refreshes automatically until you choose to log out.
+            </p>
+
+            <div class="session-meta-grid">
+                <div class="session-meta-item">
+                    <span class="session-meta-label">Session ID</span>
+                    <strong class="tabular-nums"><%= studentUser.sessionId %></strong>
+                </div>
+                <div class="session-meta-item">
+                    <span class="session-meta-label">Logged In At</span>
+                    <strong class="tabular-nums"><%= studentUser.loginTime || studentRecord.last_login_at || 'Active now' %></strong>
+                </div>
+                <div class="session-meta-item">
+                    <span class="session-meta-label">Last Activity (Auto-Saved)</span>
+                    <strong class="tabular-nums" id="session-last-activity"><%= studentUser.lastActivityAt || 'Just now' %></strong>
+                </div>
+                <div class="session-meta-item">
+                    <span class="session-meta-label">Session Valid Until</span>
+                    <strong class="tabular-nums" id="session-expires-at"><%= studentUser.sessionExpiresAt || '7 Days' %></strong>
+                </div>
+            </div>
+
+            <div class="session-actions-row">
+                <a href="/menu.php" class="admin-btn">Open Canteen Menu →</a>
+                <a href="/cart.php" class="cart-secondary">Shopping Cart (<%= typeof cartCount === 'number' ? cartCount : 0 %>)</a>
+                <a href="/my_token.php" class="cart-secondary">My Token</a>
+                <a href="/track_order.php" class="cart-secondary">Order Status</a>
+            </div>
+        </div>
+
+        <div class="session-card">
+            <div class="session-card-head">
+                <div>
+                    <span class="session-badge-verified">✓ Student Record &amp; ID Lock</span>
+                    <h2>Saved Student Record</h2>
+                </div>
+            </div>
+
+            <div class="session-meta-grid">
+                <div class="session-meta-item">
+                    <span class="session-meta-label">Full Name</span>
+                    <strong><%= studentRecord.full_name %></strong>
+                </div>
+                <div class="session-meta-item">
+                    <span class="session-meta-label">College Student ID</span>
+                    <strong class="tabular-nums"><%= studentRecord.student_id_number %></strong>
+                </div>
+                <div class="session-meta-item">
+                    <span class="session-meta-label">Email Address</span>
+                    <strong><%= studentRecord.email %></strong>
+                </div>
+                <div class="session-meta-item">
+                    <span class="session-meta-label">Phone Number</span>
+                    <strong><%= studentRecord.phone || 'Not provided' %></strong>
+                </div>
+                <div class="session-meta-item">
+                    <span class="session-meta-label">Orders Placed</span>
+                    <strong class="tabular-nums"><%= ordersCount %></strong>
+                </div>
+                <div class="session-meta-item">
+                    <span class="session-meta-label">Registered On</span>
+                    <strong class="tabular-nums"><%= studentRecord.created_at %></strong>
+                </div>
+            </div>
+
+            <div class="id-card-frame">
+                <div class="id-card-frame-info">
+                    <strong>Registered Student ID Card Picture</strong>
+                    <span>Only this exact ID card image is accepted for your account — any other photo is automatically blocked.</span>
+                    <% if (studentUser.idCardHashPrefix) { %>
+                        <code class="id-hash-code">Signature: <%= studentUser.idCardHashPrefix %><%= studentUser.idCardDimensions ? ' · ' + studentUser.idCardDimensions + 'px' : '' %></code>
+                    <% } %>
+                </div>
+                <% if (studentRecord.id_card_photo) { %>
+                    <img src="<%= studentRecord.id_card_photo %>" alt="Registered Student ID Card" class="id-card-saved-img" referrerpolicy="no-referrer">
+                <% } %>
+            </div>
+
+            <form method="POST" action="/student_session/verify_image.php" enctype="multipart/form-data" class="id-verify-check-form">
+                <input type="hidden" name="csrf_token" value="<%= verifyToken %>">
+                <label for="verify_id_photo">Test ID Card Image Authentication</label>
+                <div class="id-verify-row">
+                    <input type="file" id="verify_id_photo" name="verify_id_photo" accept="image/*" required>
+                    <button type="submit" class="cart-secondary">Check Image Match</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<%- include('partials/footer') %>

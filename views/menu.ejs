@@ -8,6 +8,18 @@
 <section class="food-menu-container">
     <% const canOrder = Boolean(studentUser); %>
 
+    <% if (canOrder && studentUser.sessionId) { %>
+        <div class="session-banner-strip">
+            <div>
+                <span class="session-badge-live">● Session Active</span>
+                <strong><%= studentUser.name %></strong>
+                <span class="session-banner-sep">·</span>
+                <span class="tabular-nums">ID: <%= studentUser.sessionId %></span>
+            </div>
+            <a href="/student_session.php" class="text-link">View Saved Record &amp; Session →</a>
+        </div>
+    <% } %>
+
     <% if (canOrder && isNewUser && recommendedFoods.length > 0 && !search && category === 0) { %>
         <div class="recommended-section">
             <div class="recommended-header">
